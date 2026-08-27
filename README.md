@@ -7,3 +7,4 @@ Dieses Projekt erstellt eine Online Casino Website, auf der einzelne User sich a
 Roulette simulator: https://www.roulettesimulator.net/de/   
 Überblick zu beliebten Casinospielen: https://www.winstar.com/blog/top-10-most-popular-games-at-the-casino/ 
 Software Beispiel auf Github: https://github.com/GizzZmo/Cassanova 
+Cheat Sheet für Git commands: file:///H:/Downloads/SWTM-2088_Atlassian-Git-Cheatsheet.pdf
