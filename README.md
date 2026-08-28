@@ -8,3 +8,4 @@ Roulette simulator: https://www.roulettesimulator.net/de/
 Überblick zu beliebten Casinospielen: https://www.winstar.com/blog/top-10-most-popular-games-at-the-casino/ 
 Software Beispiel auf Github: https://github.com/GizzZmo/Cassanova 
 Cheat Sheet für Git commands: file:///H:/Downloads/SWTM-2088_Atlassian-Git-Cheatsheet.pdf
+Django W3 Schools: https://www.w3schools.com/django/django_intro.php 
