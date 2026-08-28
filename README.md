@@ -10,3 +10,4 @@ Software Beispiel auf Github: https://github.com/GizzZmo/Cassanova
 Cheat Sheet für Git commands: file:///H:/Downloads/SWTM-2088_Atlassian-Git-Cheatsheet.pdf
 Django W3 Schools: https://www.w3schools.com/django/django_intro.php 
 Django Youtube tutorial: https://www.youtube.com/watch?v=nGIg40xs9e4 
+Django cheat sheet: https://dev.to/ericchapman/my-beloved-django-cheat-sheet-2056
