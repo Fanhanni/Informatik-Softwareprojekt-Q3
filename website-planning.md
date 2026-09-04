@@ -7,6 +7,10 @@ Subpages (all locked by login-page first):
     - slot 2
     - slot 3
     - roulette
+    - poker
+    - blackjack
+    - baccarat
+    - craps
   - Account page
     - settings
     - stats
