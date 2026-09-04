@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Settings - Online Casino</title>
+    <link rel="stylesheet" href="{% static 'pages/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>⚙ Settings</h1>
+        <p class="subtitle">Manage your preferences</p>
+
+        <div class="game-list">
+            <div class="game-card settings-card">
+                <span class="game-name">Sound: On</span>
+            </div>
+            <div class="game-card settings-card">
+                <span class="game-name">Starting Balance: 1000</span>
+            </div>
+        </div>
+
+        <a href="/" class="settings-link">← Back to Home</a>
+    </div>
+</body>
+</html>
