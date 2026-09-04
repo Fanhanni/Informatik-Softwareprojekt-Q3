@@ -2,7 +2,12 @@ Homepage (visible to all)
   - items/boxes showing all games (when clicked lead to respective subpage)
 
 Subpages (all locked by login-page first):
-  - All games (have one each)
+  - All games
+    - slot 1
+    - slot 2
+    - slot 3
+    - roulette
   - Account page
     - settings
     - stats
+    - money
