@@ -12,6 +12,6 @@ Subpages (all locked by login-page first):
     - baccarat
     - craps
   - Account page
-    - settings
     - stats
     - money
+  - Settings
