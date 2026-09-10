@@ -12,6 +12,7 @@ Django W3 Schools: https://www.w3schools.com/django/django_intro.php
 Django Youtube tutorial: https://www.youtube.com/watch?v=nGIg40xs9e4 
 Django cheat sheet: https://dev.to/ericchapman/my-beloved-django-cheat-sheet-2056
 
+
 ## Admin
 
 To create an admin, run the following in the terminal:
@@ -27,3 +28,17 @@ To create an admin, run the following in the terminal:
 ```
 4. Append `/admin/` to the local server link.
 5. Log in using your superuser credentials.
+# Merge Konflikte beheben (rebasing)
+Git checkout \n
+git fetch origin \n
+git merge origin/main
+
+# Auf Main Branch Mergen
+git checkout main
+git merge (Branch where changes were committed)
+git push
+
+# Benno Befehl to run file:
+cd online_casino
+python manage.py runserver
+(wenn der port belegt ist: python manage.py runserver 7000)

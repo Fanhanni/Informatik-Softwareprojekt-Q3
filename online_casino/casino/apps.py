@@ -21,19 +21,19 @@ def create_default_superusers(sender, **kwargs):
 
     admins = [
         {
-            "username": "admin1",
+            "username": "Hannah",
             "email": "admin1@example.com",
-            "password": os.environ.get("ADMIN1_PASSWORD", "changeme1"),
+            "password": os.environ.get("ADMIN1_PASSWORD", "12345"),
         },
         {
-            "username": "admin2",
+            "username": "Benno",
             "email": "admin2@example.com",
-            "password": os.environ.get("ADMIN2_PASSWORD", "changeme2"),
+            "password": os.environ.get("ADMIN2_PASSWORD", "12345"),
         },
         {
-            "username": "admin3",
+            "username": "Charlie",
             "email": "admin3@example.com",
-            "password": os.environ.get("ADMIN3_PASSWORD", "changeme3"),
+            "password": os.environ.get("ADMIN3_PASSWORD", "12345"),
         },
     ]
 
