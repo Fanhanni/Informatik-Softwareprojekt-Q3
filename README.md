@@ -23,8 +23,8 @@ append to link
 log in using your superuser 
 
 # Merge Konflikte beheben (rebasing)
-Git checkout
-git fetch origin
+Git checkout \n
+git fetch origin \n
 git merge origin/main
 
 # Auf Main Branch Mergen
