@@ -1,7 +1,12 @@
 from django.shortcuts import render
 
-# Create your views here.
-from django.http import HttpResponse
+def home(request):
+    return render(request, 'pages/home.html')
+
+from django.shortcuts import render
 
 def home(request):
-    return HttpResponse("Welcome to the Online Casino!")
+    return render(request, 'pages/home.html')
+
+def settings(request):
+    return render(request, 'pages/settings.html')
