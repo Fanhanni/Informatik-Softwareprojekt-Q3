@@ -21,3 +21,5 @@ from . import views
 urlpatterns = [
     path('', views.online_casino, name='online_casino'),
 ]
+
+
