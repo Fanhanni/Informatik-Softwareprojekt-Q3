@@ -35,3 +35,4 @@ git push
 # Benno Befehl to run file:
 cd online_casino
 python manage.py runserver
+(wenn der port belegt ist: python manage.py runserver 7000)
