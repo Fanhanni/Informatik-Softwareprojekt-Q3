@@ -128,5 +128,7 @@ MAILERS = {
     },
 }
 
+AUTH_USER_MODEL = "casino.UserDB"
+
 
 
