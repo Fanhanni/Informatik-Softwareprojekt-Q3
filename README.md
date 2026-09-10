@@ -21,3 +21,8 @@ python manage.py runserver
 append to link
 /admin/ 
 log in using your superuser 
+
+#Merge Konflikte beheben (rebasing)
+Git checkout
+git fetch origin
+git merge origin/main
