@@ -26,3 +26,8 @@ log in using your superuser
 Git checkout
 git fetch origin
 git merge origin/main
+
+#Auf Main Branch Mergen
+git checkout main
+git merge (Branch where changes were committed)
+git push
