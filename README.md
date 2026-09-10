@@ -22,12 +22,16 @@ append to link
 /admin/ 
 log in using your superuser 
 
-#Merge Konflikte beheben (rebasing)
+# Merge Konflikte beheben (rebasing)
 Git checkout
 git fetch origin
 git merge origin/main
 
-#Auf Main Branch Mergen
+# Auf Main Branch Mergen
 git checkout main
 git merge (Branch where changes were committed)
 git push
+
+# Benno Befehl to run file:
+cd online_casino
+python manage.py runserver
