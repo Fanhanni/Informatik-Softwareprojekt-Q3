@@ -20,13 +20,6 @@ from . import views
 
 urlpatterns = [
     path('', views.online_casino, name='online_casino'),
-]
-
-
-from django.urls import path
-from . import views
-
-urlpatterns = [
     path('blackjack/', views.blackjack, name='blackjack'),
     path('poker/', views.poker, name='poker'),
     path('roulette/', views.roulette, name='roulette'),

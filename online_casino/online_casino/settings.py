@@ -25,7 +25,7 @@ SECRET_KEY = "django-insecure-e8z!sdiwo%i7-+8$m%gr-i&2ite%to8@1m+7%*%^qvm7fv3vrf
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -129,4 +129,8 @@ MAILERS = {
 }
 
 
-
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.app.github.dev",
+    "https://localhost:8000",
+    "http://localhost:8000",
+]

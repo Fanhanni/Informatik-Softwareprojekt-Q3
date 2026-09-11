@@ -12,16 +12,22 @@ Django W3 Schools: https://www.w3schools.com/django/django_intro.php
 Django Youtube tutorial: https://www.youtube.com/watch?v=nGIg40xs9e4 
 Django cheat sheet: https://dev.to/ericchapman/my-beloved-django-cheat-sheet-2056
 
-# Admin:
-To create admin type in terminal:
-python manage.py create superuser
-then define username, email and password 
-then run server with
-python manage.py runserver
-append to link
-/admin/ 
-log in using your superuser 
 
+## Admin
+
+To create an admin, run the following in the terminal:
+
+1. Create a superuser:
+```bash
+   python manage.py createsuperuser
+```
+2. Enter the username, email, and password when prompted.
+3. Start the server:
+```bash
+   python manage.py runserver
+```
+4. Append `/admin/` to the local server link.
+5. Log in using your superuser credentials.
 # Merge Konflikte beheben (rebasing)
 git checkout   
 git fetch origin   
