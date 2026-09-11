@@ -14,7 +14,7 @@ Django cheat sheet: https://dev.to/ericchapman/my-beloved-django-cheat-sheet-205
 
 
 ## Admin
-
+For auto creation of admin to work you must migrate
 To create an admin, run the following in the terminal:
 
 1. Create a superuser:
@@ -42,3 +42,7 @@ git push
 cd online_casino
 python manage.py runserver
 (wenn der port belegt ist: python manage.py runserver 7000)
+
+# fix 404 error:
+open second terminal and type:
+curl -I http://localhost:8000/admin/
