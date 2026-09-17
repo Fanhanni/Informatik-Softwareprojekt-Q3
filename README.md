@@ -43,4 +43,4 @@ In there run:
 from django.contrib.auth.models import User  
 from pages.models import Profile  
 for user in User.objects.all():  
-...     Profile.objects.get_or_create(user=user) 
+...     Profile.objects.get_or_create(user=user) --> note the last line is supposed to be indented because it is in a for loop
