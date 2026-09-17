@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ machine.name }}</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #1a1a1a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .slot-machine {
+            text-align: center;
+            border: 4px solid var(--theme-color);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 400px;
+        }
+        .reels {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .reel {
+            font-size: 3rem;
+            width: 4rem;
+            height: 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--theme-color);
+            border-radius: 8px;
+        }
+        .bonus-section {
+            margin: 1rem 0;
+        }
+        #spin-button {
+            background: var(--theme-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        #result-message {
+            min-height: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="slot-machine" style="--theme-color: {{ machine.theme_color }};">
+        <h1>{{ machine.name }}</h1>
+
+        <div id="reels" class="reels">
+            {% for i in "x"|ljust:machine.reels %}
+                <div class="reel" id="reel-{{ forloop.counter0 }}">❔</div>
+            {% endfor %}
+        </div>
+
+        {% if machine.bonus_reel %}
+        <div class="bonus-section">
+            <label>
+                <input type="checkbox" id="play-bonus-checkbox">
+                Spin bonus multiplier reel (+{{ machine.bonus_reel.extra_cost }})
+            </label>
+            <div class="reel bonus-reel" id="bonus-reel">❔</div>
+        </div>
+        {% endif %}
+
+        <p id="result-message"></p>
+
+        <button id="spin-button" data-machine="{{ machine_key }}">
+            Spin (Bet: {{ machine.bet_cost }})
+        </button>
+
+        <p><a href="/" style="color: var(--theme-color);">← Home</a></p>
+    </div>
+
+    <script>
+document.getElementById('spin-button').addEventListener('click', async function () {
+    const machineKey = this.dataset.machine;
+    const bonusCheckbox = document.getElementById('play-bonus-checkbox');
+    const playBonus = bonusCheckbox ? bonusCheckbox.checked : false;
+
+    const response = await fetch(`/casino/slots/${machineKey}/spin/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}',
+        },
+        body: JSON.stringify({ bet: {{ machine.bet_cost }}, play_bonus: playBonus }),
+    });
+    const data = await response.json();
+
+    data.reels.forEach((symbol, i) => {
+        document.getElementById(`reel-${i}`).textContent = symbol;
+    });
+
+    const msg = document.getElementById('result-message');
+
+    if (data.bonus_played) {
+        document.getElementById('bonus-reel').textContent = data.bonus_symbol;
+        msg.textContent = data.win
+            ? `🎉 Bonus hit: ${data.bonus_symbol} → won ${data.win_amount.toFixed(2)}!`
+            : `Bonus reel: ${data.bonus_symbol} — no win this time.`;
+    } else {
+        msg.textContent = data.win
+            ? `🎉 You won ${data.win_amount.toFixed(2)}!`
+            : `No win — try again.`;
+    }
+});
+    </script>
+</body>
+</html>

@@ -25,7 +25,10 @@ urlpatterns = [
     path('roulette/', views.roulette, name='roulette'),
     path('baccarat/', views.baccarat, name='baccarat'),
     path('craps/', views.craps, name='craps'),
-    path('slots/classic/', views.slots_classic, name='slots_classic'),
-    path('slots/fruit/', views.slots_fruit, name='slots_fruit'),
-    path('slots/jackpot/', views.slots_jackpot, name='slots_jackpot'),
+
+    path('slots/<str:machine_key>/', views.slot_machine, name='slot_machine'),
+    path('slots/<str:machine_key>/spin/', views.slot_spin, name='slot_spin'),
+    path('slots/<str:machine_key>/config/', views.slot_config_json, name='slot_config_json'),
+
+    path('dashboard/', views.casino_dashboard, name='casino_dashboard'),
 ]
