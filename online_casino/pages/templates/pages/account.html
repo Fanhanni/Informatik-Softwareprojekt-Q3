@@ -9,8 +9,28 @@
 <body>
     <a href="/" class="account-link">← Home</a>
     <div class="container">
-        <h1>👤 Account</h1>
-        <p class="subtitle">Login and profile coming soon</p>
+        <h1>👤 {{ request.user.username }}</h1>
+
+        {% if profile %}
+        <div class="game-list">
+            <div class="game-card settings-card">
+                <span class="game-name">Name: {{ profile.user.first_name }} {{ profile.user.last_name }}</span>
+            </div>
+            <div class="game-card settings-card">
+                <span class="game-name">Email: {{ profile.user.email }}</span>
+            </div>
+            <div class="game-card settings-card">
+                <span class="game-name">Birthday: {{ profile.birth_date }}</span>
+            </div>
+            <div class="game-card settings-card">
+                <span class="game-name">Phone: {{ profile.phone_number }}</span>
+            </div>
+        </div>
+        {% else %}
+        <p class="subtitle">No profile details on file for this account.</p>
+        {% endif %}
+
+        <a href="/accounts/logout/" class="settings-link">Log Out</a>
     </div>
 </body>
 </html>
