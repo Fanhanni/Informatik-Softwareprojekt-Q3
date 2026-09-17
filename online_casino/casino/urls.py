@@ -20,4 +20,12 @@ from . import views
 
 urlpatterns = [
     path('', views.online_casino, name='online_casino'),
+    path('blackjack/', views.blackjack, name='blackjack'),
+    path('poker/', views.poker, name='poker'),
+    path('roulette/', views.roulette, name='roulette'),
+    path('baccarat/', views.baccarat, name='baccarat'),
+    path('craps/', views.craps, name='craps'),
+    path('slots/classic/', views.slots_classic, name='slots_classic'),
+    path('slots/fruit/', views.slots_fruit, name='slots_fruit'),
+    path('slots/jackpot/', views.slots_jackpot, name='slots_jackpot'),
 ]
