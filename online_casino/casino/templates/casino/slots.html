@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <title>{{ machine.name }}</title>
     <style>
+        @keyframes reel-spin {
+            0% { transform: translateY(0); filter: blur(0); }
+            50% { transform: translateY(-6px); filter: blur(2px); }
+            100% { transform: translateY(0); filter: blur(0); }
+        }
+        .reel.spinning {
+            animation: reel-spin 0.15s linear infinite;
+        }
         body {
             font-family: sans-serif;
             background: #1a1a1a;
@@ -20,6 +28,11 @@
             border-radius: 12px;
             padding: 2rem;
             max-width: 400px;
+        }
+        .slot-machine.win-flash {
+            border-color: gold;
+            box-shadow: 0 0 16px gold;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
         .reels {
             display: flex;
@@ -83,48 +96,57 @@
         <p><a href="/" style="color: var(--theme-color);">← Home</a></p>
     </div>
 
-   <script>
-    document.getElementById('spin-button').addEventListener('click', async function () {
-        const machineKey = this.dataset.machine;
-        const bonusCheckbox = document.getElementById('play-bonus-checkbox');
-        const playBonus = bonusCheckbox ? bonusCheckbox.checked : false;
+    <script>
+        document.getElementById('spin-button').addEventListener('click', async function () {
+            const machineKey = this.dataset.machine;
+            const bonusCheckbox = document.getElementById('play-bonus-checkbox');
+            const playBonus = bonusCheckbox ? bonusCheckbox.checked : false;
+            const spinButton = this;
 
-        const response = await fetch(`/casino/slots/${machineKey}/spin/`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': '{{ csrf_token }}',
-            },
-            body: JSON.stringify({ bet: {{ machine.bet_cost }}, play_bonus: playBonus }),
-        });
-        const data = await response.json();
+            const reelEls = document.querySelectorAll('.reel');
+            reelEls.forEach(el => el.classList.add('spinning'));
+            spinButton.disabled = true;
 
-        data.reels.forEach((symbol, i) => {
-            document.getElementById(`reel-${i}`).textContent = symbol;
-        });
+            const response = await fetch(`/casino/slots/${machineKey}/spin/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: JSON.stringify({ bet: {{ machine.bet_cost }}, play_bonus: playBonus }),
+            });
+            const data = await response.json();
 
-        const msg = document.getElementById('result-message');
-
-        if (data.bonus_played) {
-            document.getElementById('bonus-reel').textContent = data.bonus_symbol;
-            msg.textContent = data.win
-                ? `🎉 Bonus hit: ${data.bonus_symbol} → won ${data.win_amount.toFixed(2)}!`
-                : `Bonus reel: ${data.bonus_symbol} — no win this time.`;
-        } else {
-            msg.textContent = data.win
-                ? `🎉 You won ${data.win_amount.toFixed(2)}!`
-                : `No win — try again.`;
-        }
-
-        // Gold border flash on any win
-        const slotMachineEl = document.querySelector('.slot-machine');
-        if (data.win && data.win_amount > 0) {
-            slotMachineEl.classList.add('win-flash');
             setTimeout(() => {
-                slotMachineEl.classList.remove('win-flash');
-            }, 1500);
-        }
-    });
+                reelEls.forEach(el => el.classList.remove('spinning'));
+                spinButton.disabled = false;
+
+                data.reels.forEach((symbol, i) => {
+                    document.getElementById(`reel-${i}`).textContent = symbol;
+                });
+
+                const msg = document.getElementById('result-message');
+
+                if (data.bonus_played) {
+                    document.getElementById('bonus-reel').textContent = data.bonus_symbol;
+                    msg.textContent = data.win
+                        ? `🎉 Bonus hit: ${data.bonus_symbol} → won ${data.win_amount.toFixed(2)}!`
+                        : `Bonus reel: ${data.bonus_symbol} — no win this time.`;
+                } else {
+                    msg.textContent = data.win
+                        ? `🎉 You won ${data.win_amount.toFixed(2)}!`
+                        : `No win — try again.`;
+                }
+
+                const slotMachineEl = document.querySelector('.slot-machine');
+                if (data.win && data.win_amount > 0) {
+                    slotMachineEl.classList.add('win-flash');
+                    setTimeout(() => {
+                        slotMachineEl.classList.remove('win-flash');
+                    }, 1500);
+                }
+            }, 700);
+        });
     </script>
 </body>
 </html>
