@@ -1,0 +1,13 @@
+cd $(git rev-parse --show-toplevel)
+cat > .gitignore << 'EOF'
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+db.sqlite3
+.env
+
+# Django
+db.sqlite3
+db.sqlite3-journal

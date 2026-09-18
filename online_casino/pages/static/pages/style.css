@@ -1,0 +1,147 @@
+body {
+    font-family: 'Georgia', serif;
+    background: radial-gradient(circle at top, #0b3d24 0%, #062015 100%);
+    color: white;
+    text-align: center;
+    padding: 60px 20px;
+    margin: 0;
+}
+
+.container {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+h1 {
+    color: #ffd700;
+    font-size: 2.4em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #d4af37;
+    margin-bottom: 30px;
+    font-style: italic;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.game-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.slots-card {
+    grid-column: 1 / -1;
+}
+
+.game-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(to right, #8b0000, #a80000);
+    border: 2px solid #ffd700;
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-decoration: none;
+    color: white;
+    font-size: 1.2em;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.game-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 6px 14px rgba(255, 215, 0, 0.4);
+}
+
+.game-icon {
+    font-size: 1.5em;
+}
+
+.slots-card {
+    flex-direction: column;
+    align-items: stretch;
+    cursor: default;
+}
+
+.slots-card .game-icon,
+.slots-card .game-name {
+    text-align: center;
+}
+
+.sub-game-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.sub-game-card {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid #ffd700;
+    border-radius: 8px;
+    padding: 10px;
+    text-decoration: none;
+    color: #ffd700;
+    font-size: 0.95em;
+    font-weight: normal;
+    transition: background 0.15s;
+}
+
+.sub-game-card:hover {
+    background: rgba(255, 215, 0, 0.15);
+}
+
+.settings-link {
+    display: inline-block;
+    margin-top: 30px;
+    color: #d4af37;
+    text-decoration: none;
+    font-size: 0.95em;
+}
+
+.settings-link:hover {
+    text-decoration: underline;
+}
+
+.settings-card {
+    cursor: default;
+    justify-content: center;
+}
+
+.settings-card:hover {
+    transform: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+}
+
+.craps-card {
+    grid-column: 1 / -1;
+    justify-content: center;
+}
+
+.account-link {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid #ffd700;
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: #ffd700;
+    text-decoration: none;
+    font-size: 0.9em;
+    font-weight: bold;
+    transition: background 0.15s;
+}
+
+.account-link:hover {
+    background: rgba(255, 215, 0, 0.15);
+}
