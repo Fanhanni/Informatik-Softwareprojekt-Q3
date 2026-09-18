@@ -4,14 +4,6 @@
     <meta charset="UTF-8">
     <title>{{ machine.name }}</title>
     <style>
-        @keyframes reel-spin {
-            0% { transform: translateY(0); filter: blur(0); }
-            50% { transform: translateY(-6px); filter: blur(2px); }
-            100% { transform: translateY(0); filter: blur(0); }
-        }
-        .reel.spinning {
-            animation: reel-spin 0.15s linear infinite;
-        }
         body {
             font-family: sans-serif;
             background: #1a1a1a;
@@ -27,7 +19,7 @@
             border: 4px solid var(--theme-color);
             border-radius: 12px;
             padding: 2rem;
-            max-width: 400px;
+            max-width: 500px;
         }
         .slot-machine.win-flash {
             border-color: gold;
@@ -40,15 +32,30 @@
             gap: 1rem;
             margin: 1.5rem 0;
         }
-        .reel {
+        .reel-window {
+            width: 4rem;
+            height: 4rem;
+            overflow: hidden;
+            border: 2px solid var(--theme-color);
+            border-radius: 8px;
+            position: relative;
+        }
+        .reel-strip {
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+        .reel-strip .symbol {
             font-size: 3rem;
             width: 4rem;
             height: 4rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 2px solid var(--theme-color);
-            border-radius: 8px;
+            flex-shrink: 0;
         }
         .bonus-section {
             margin: 1rem 0;
@@ -62,6 +69,10 @@
             font-size: 1.1rem;
             cursor: pointer;
         }
+        #spin-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
         #result-message {
             min-height: 1.5rem;
         }
@@ -73,7 +84,11 @@
 
         <div id="reels" class="reels">
             {% for i in "x"|ljust:machine.reels %}
-                <div class="reel" id="reel-{{ forloop.counter0 }}">❔</div>
+                <div class="reel-window" id="reel-{{ forloop.counter0 }}">
+                    <div class="reel-strip" id="reel-strip-{{ forloop.counter0 }}">
+                        <div class="symbol">❔</div>
+                    </div>
+                </div>
             {% endfor %}
         </div>
 
@@ -83,7 +98,11 @@
                 <input type="checkbox" id="play-bonus-checkbox">
                 Spin bonus multiplier reel (+{{ machine.bonus_reel.extra_cost }})
             </label>
-            <div class="reel bonus-reel" id="bonus-reel">❔</div>
+            <div class="reel-window" id="bonus-reel" style="display:inline-block; vertical-align:middle; margin-left:0.5rem;">
+                <div class="reel-strip" id="bonus-reel-strip">
+                    <div class="symbol">❔</div>
+                </div>
+            </div>
         </div>
         {% endif %}
 
@@ -97,14 +116,40 @@
     </div>
 
     <script>
+        const ALL_SYMBOLS = {{ machine.symbols|safe }};
+        const SYMBOL_HEIGHT = 64; // matches 4rem = 64px at default font size
+
+        // Builds a strip of random symbols ending on finalSymbol, then animates
+        // the strip scrolling upward so it visually lands on that final symbol.
+        function spinStrip(stripEl, finalSymbol, extraSymbolPool, delay) {
+            const spinLength = 20; // how many symbols scroll past
+            const symbols = [];
+            for (let i = 0; i < spinLength - 1; i++) {
+                symbols.push(extraSymbolPool[Math.floor(Math.random() * extraSymbolPool.length)]);
+            }
+            symbols.push(finalSymbol);
+
+            stripEl.style.transition = 'none';
+            stripEl.style.transform = 'translateY(0)';
+            stripEl.innerHTML = symbols.map(s => `<div class="symbol">${s}</div>`).join('');
+
+            // Force reflow so the transition below actually animates from 0.
+            void stripEl.offsetHeight;
+
+            const totalDistance = (symbols.length - 1) * SYMBOL_HEIGHT;
+
+            requestAnimationFrame(() => {
+                stripEl.style.transition = `transform ${1.1 + delay}s cubic-bezier(0.15, 0.85, 0.3, 1)`;
+                stripEl.style.transform = `translateY(-${totalDistance}px)`;
+            });
+        }
+
         document.getElementById('spin-button').addEventListener('click', async function () {
             const machineKey = this.dataset.machine;
             const bonusCheckbox = document.getElementById('play-bonus-checkbox');
             const playBonus = bonusCheckbox ? bonusCheckbox.checked : false;
             const spinButton = this;
 
-            const reelEls = document.querySelectorAll('.reel');
-            reelEls.forEach(el => el.classList.add('spinning'));
             spinButton.disabled = true;
 
             const response = await fetch(`/casino/slots/${machineKey}/spin/`, {
@@ -117,18 +162,28 @@
             });
             const data = await response.json();
 
+            // Kick off each reel's spin animation, staggering the stop time slightly
+            // so they don't all land in perfect unison (feels more like a real machine).
+            data.reels.forEach((symbol, i) => {
+                const stripEl = document.getElementById(`reel-strip-${i}`);
+                spinStrip(stripEl, symbol, ALL_SYMBOLS, i * 0.2);
+            });
+
+            const maxReelDelay = (data.reels.length - 1) * 0.2;
+
+            if (data.bonus_played) {
+                const bonusStrip = document.getElementById('bonus-reel-strip');
+                const bonusPool = ["0.1x", "0.5x", "1x", "2x", "5x", "10x", "50x", "100x"];
+                spinStrip(bonusStrip, data.bonus_symbol, bonusPool, maxReelDelay + 0.2);
+            }
+
+            const totalAnimTime = (1.1 + maxReelDelay + (data.bonus_played ? 0.4 : 0)) * 1000;
+
             setTimeout(() => {
-                reelEls.forEach(el => el.classList.remove('spinning'));
                 spinButton.disabled = false;
 
-                data.reels.forEach((symbol, i) => {
-                    document.getElementById(`reel-${i}`).textContent = symbol;
-                });
-
                 const msg = document.getElementById('result-message');
-
                 if (data.bonus_played) {
-                    document.getElementById('bonus-reel').textContent = data.bonus_symbol;
                     msg.textContent = data.win
                         ? `🎉 Bonus hit: ${data.bonus_symbol} → won ${data.win_amount.toFixed(2)}!`
                         : `Bonus reel: ${data.bonus_symbol} — no win this time.`;
@@ -145,7 +200,7 @@
                         slotMachineEl.classList.remove('win-flash');
                     }, 1500);
                 }
-            }, 700);
+            }, totalAnimTime);
         });
     </script>
 </body>

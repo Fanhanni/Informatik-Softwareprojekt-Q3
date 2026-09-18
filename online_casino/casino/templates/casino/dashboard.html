@@ -5,14 +5,6 @@
     <meta charset="UTF-8">
     <title>Casino Dashboard</title>
     <style>
-        @keyframes reel-spin {
-            0% { transform: translateY(0); filter: blur(0); }
-            50% { transform: translateY(-4px); filter: blur(1.5px); }
-            100% { transform: translateY(0); filter: blur(0); }
-        }
-        .reel.spinning {
-            animation: reel-spin 0.15s linear infinite;
-        }
         body {
             font-family: sans-serif;
             background: #111;
@@ -65,15 +57,30 @@
             flex-wrap: wrap;
             justify-content: center;
         }
-        .reel {
+        .reel-window {
+            width: 1.8rem;
+            height: 1.8rem;
+            overflow: hidden;
+            border: 2px solid var(--theme-color, #888);
+            border-radius: 6px;
+            position: relative;
+        }
+        .reel-strip {
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+        .reel-strip .symbol {
             font-size: 1.3rem;
             width: 1.8rem;
             height: 1.8rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 2px solid var(--theme-color, #888);
-            border-radius: 6px;
+            flex-shrink: 0;
         }
         .machine-name {
             font-weight: bold;
@@ -107,6 +114,10 @@
             color: #111;
             cursor: pointer;
         }
+        .spin-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
@@ -124,6 +135,30 @@
         const MACHINE_KEYS = {{ machine_keys|safe }};
         const SOCKET_COUNT = 12;
         const csrfToken = "{{ csrf_token }}";
+        const SYMBOL_HEIGHT = 28.8; // matches 1.8rem = 28.8px at default font size
+        const BONUS_POOL = ["0.1x", "0.5x", "1x", "2x", "5x", "10x", "50x", "100x"];
+
+        function spinStrip(stripEl, finalSymbol, extraSymbolPool, delay) {
+            const spinLength = 20;
+            const symbols = [];
+            for (let i = 0; i < spinLength - 1; i++) {
+                symbols.push(extraSymbolPool[Math.floor(Math.random() * extraSymbolPool.length)]);
+            }
+            symbols.push(finalSymbol);
+
+            stripEl.style.transition = 'none';
+            stripEl.style.transform = 'translateY(0)';
+            stripEl.innerHTML = symbols.map(s => `<div class="symbol">${s}</div>`).join('');
+
+            void stripEl.offsetHeight;
+
+            const totalDistance = (symbols.length - 1) * SYMBOL_HEIGHT;
+
+            requestAnimationFrame(() => {
+                stripEl.style.transition = `transform ${1.1 + delay}s cubic-bezier(0.15, 0.85, 0.3, 1)`;
+                stripEl.style.transform = `translateY(-${totalDistance}px)`;
+            });
+        }
 
         class SlotSocket {
             constructor(container, index) {
@@ -135,6 +170,7 @@
             }
 
             renderPicker() {
+                this.container.classList.remove('win-flash');
                 this.container.innerHTML = `
                     <select class="machine-picker">
                         <option value="">-- Choose machine --</option>
@@ -164,7 +200,13 @@
 
                 let reelsHtml = '';
                 for (let i = 0; i < cfg.reels; i++) {
-                    reelsHtml += `<div class="reel" data-reel="${i}">❔</div>`;
+                    reelsHtml += `
+                        <div class="reel-window" id="socket-${this.index}-reel-${i}">
+                            <div class="reel-strip" id="socket-${this.index}-strip-${i}">
+                                <div class="symbol">❔</div>
+                            </div>
+                        </div>
+                    `;
                 }
 
                 let bonusHtml = '';
@@ -175,7 +217,11 @@
                                 <input type="checkbox" class="bonus-checkbox">
                                 Bonus (+${cfg.bonus_extra_cost})
                             </label>
-                            <div class="reel bonus-reel-display" style="display:inline-flex; margin-left:0.4rem;">❔</div>
+                            <div class="reel-window" style="display:inline-block; vertical-align:middle; margin-left:0.3rem;">
+                                <div class="reel-strip" id="socket-${this.index}-bonus-strip">
+                                    <div class="symbol">❔</div>
+                                </div>
+                            </div>
                         </div>
                     `;
                 }
@@ -194,56 +240,60 @@
             }
 
             async spin() {
-            const cfg = this.machineConfig;
-            const bonusCheckbox = this.container.querySelector('.bonus-checkbox');
-            const playBonus = bonusCheckbox ? bonusCheckbox.checked : false;
-            const spinBtn = this.container.querySelector('.spin-btn');
+                const cfg = this.machineConfig;
+                const bonusCheckbox = this.container.querySelector('.bonus-checkbox');
+                const playBonus = bonusCheckbox ? bonusCheckbox.checked : false;
+                const spinBtn = this.container.querySelector('.spin-btn');
 
-            const reelEls = this.container.querySelectorAll('.reel');
-            reelEls.forEach(el => el.classList.add('spinning'));
-            if (spinBtn) spinBtn.disabled = true;
+                if (spinBtn) spinBtn.disabled = true;
 
-            const res = await fetch(`/casino/slots/${this.machineKey}/spin/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken,
-                },
-                body: JSON.stringify({ bet: cfg.bet_cost, play_bonus: playBonus }),
-            });
-            const data = await res.json();
+                const res = await fetch(`/casino/slots/${this.machineKey}/spin/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken,
+                    },
+                    body: JSON.stringify({ bet: cfg.bet_cost, play_bonus: playBonus }),
+                });
+                const data = await res.json();
 
-            setTimeout(() => {
-                reelEls.forEach(el => el.classList.remove('spinning'));
-                if (spinBtn) spinBtn.disabled = false;
-
-                const reelDisplayEls = this.container.querySelectorAll('.reel[data-reel]');
                 data.reels.forEach((symbol, i) => {
-                    if (reelDisplayEls[i]) reelDisplayEls[i].textContent = symbol;
+                    const stripEl = document.getElementById(`socket-${this.index}-strip-${i}`);
+                    if (stripEl) spinStrip(stripEl, symbol, cfg.symbols || ['❔'], i * 0.2);
                 });
 
-                const msgEl = this.container.querySelector('.result-msg');
+                const maxReelDelay = (data.reels.length - 1) * 0.2;
+
                 if (data.bonus_played) {
-                    const bonusDisplay = this.container.querySelector('.bonus-reel-display');
-                    if (bonusDisplay) bonusDisplay.textContent = data.bonus_symbol;
-                    msgEl.textContent = data.win
-                        ? `🎉 ${data.bonus_symbol} → ${data.win_amount.toFixed(2)}!`
-                        : `${data.bonus_symbol} — no win.`;
-                } else {
-                    msgEl.textContent = data.win
-                        ? `🎉 Won ${data.win_amount.toFixed(2)}!`
-                        : `No win.`;
+                    const bonusStrip = document.getElementById(`socket-${this.index}-bonus-strip`);
+                    if (bonusStrip) spinStrip(bonusStrip, data.bonus_symbol, BONUS_POOL, maxReelDelay + 0.2);
                 }
 
-                if (data.win && data.win_amount > 0) {
-                    this.container.classList.add('win-flash');
-                    setTimeout(() => {
-                        this.container.classList.remove('win-flash');
-                    }, 1500);
-                }
-            }, 700);
+                const totalAnimTime = (1.1 + maxReelDelay + (data.bonus_played ? 0.4 : 0)) * 1000;
+
+                setTimeout(() => {
+                    if (spinBtn) spinBtn.disabled = false;
+
+                    const msgEl = this.container.querySelector('.result-msg');
+                    if (data.bonus_played) {
+                        msgEl.textContent = data.win
+                            ? `🎉 ${data.bonus_symbol} → ${data.win_amount.toFixed(2)}!`
+                            : `${data.bonus_symbol} — no win.`;
+                    } else {
+                        msgEl.textContent = data.win
+                            ? `🎉 Won ${data.win_amount.toFixed(2)}!`
+                            : `No win.`;
+                    }
+
+                    if (data.win && data.win_amount > 0) {
+                        this.container.classList.add('win-flash');
+                        setTimeout(() => {
+                            this.container.classList.remove('win-flash');
+                        }, 1500);
+                    }
+                }, totalAnimTime);
+            }
         }
-    }
 
         document.addEventListener('DOMContentLoaded', () => {
             const grid = document.getElementById('dashboard-grid');
