@@ -31,4 +31,9 @@ urlpatterns = [
     path('slots/<str:machine_key>/config/', views.slot_config_json, name='slot_config_json'),
 
     path('dashboard/', views.casino_dashboard, name='casino_dashboard'),
+    path('blackjack/deal/', views.blackjack_deal, name='blackjack_deal'),
+    path('blackjack/hit/', views.blackjack_hit, name='blackjack_hit'),
+    path('blackjack/split/', views.blackjack_split, name='blackjack_split'),
+    path('blackjack/stand-hand/', views.blackjack_stand_hand, name='blackjack_stand_hand'),
+    path('blackjack/advance/', views.blackjack_advance, name='blackjack_advance'),
 ]
