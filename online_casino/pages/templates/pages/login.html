@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Online Casino</title>
+    <link rel="stylesheet" href="{% static 'pages/style.css' %}">
+</head>
+<body>
+    <a href="/" class="account-link">← Home</a>
+    <div class="container">
+        <h1>👤 Login</h1>
+
+        {% if form.errors %}
+            <p class="form-error">Invalid username or password.</p>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit" class="btn">Log In</button>
+        </form>
+
+        <p class="subtitle">No account yet? <a href="/accounts/signup/">Sign up</a></p>
+    </div>
+</body>
+</html>
