@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from .forms import SignUpForm
 from .models import Profile
 
@@ -39,12 +40,13 @@ def signup_view(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            Profile.objects.create(
-                user=user,
-                birth_date=form.cleaned_data['birth_date'],
-                phone_number=form.cleaned_data['phone_number'],
-            )
+            with transaction.atomic():
+                user = form.save()
+                Profile.objects.create(
+                    user=user,
+                    date_of_birth=form.cleaned_data['birth_date'],
+                    phone_number=form.cleaned_data['phone_number'],
+                )
             auth_login(request, user)
             return redirect('account')
     else:

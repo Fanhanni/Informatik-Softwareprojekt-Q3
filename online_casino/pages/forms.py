@@ -14,6 +14,10 @@ class SignUpForm(UserCreationForm):
         widget=forms.DateInput(attrs={'type': 'date'}))
     phone_number = forms.CharField(max_length=20, required=True,
         widget=forms.TextInput(attrs={'placeholder': 'Phone number'}))
+    password1 = forms.CharField(
+        widget=forms.PasswordInput(attrs={'placeholder': 'Password'}))
+    password2 = forms.CharField(
+        widget=forms.PasswordInput(attrs={'placeholder': 'Confirm password'}))
 
     class Meta:
         model = User
