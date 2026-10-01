@@ -36,4 +36,7 @@ urlpatterns = [
     path('blackjack/split/', views.blackjack_split, name='blackjack_split'),
     path('blackjack/stand-hand/', views.blackjack_stand_hand, name='blackjack_stand_hand'),
     path('blackjack/advance/', views.blackjack_advance, name='blackjack_advance'),
+    
+    path('craps/', views.craps, name='craps'),
+    path('craps/roll/', views.craps_roll, name='craps_roll'),
 ]
