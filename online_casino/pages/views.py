@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from .forms import SignUpForm
 from .models import Profile
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def home(request):
@@ -30,6 +31,9 @@ def login_view(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             auth_login(request, user)
+            next_url = request.GET.get('next', '')
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+                return redirect(next_url)
             return redirect('account')
         else:
             return render(request, 'pages/login.html', {'form': {'errors': True}})
