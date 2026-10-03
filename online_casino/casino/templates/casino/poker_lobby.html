@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>Poker</title></head>
+<body>
+  <h1>Poker tables</h1>
+  <ul>
+    {% for t in tables %}
+      <li><a href="{% url 'poker_table' t.pk %}">{{ t.name }}</a>
+          (blinds {{ t.small_blind }}/{{ t.big_blind }}, min buy-in {{ t.min_buy_in }},
+          {{ t.seats.count }}/{{ t.max_seats }} seated)</li>
+    {% empty %}
+      <li>No tables yet. Create one in the admin.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

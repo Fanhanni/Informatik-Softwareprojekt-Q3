@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head><title>{{ table.name }}</title></head>
+<body>
+  <a href="{% url 'poker_lobby' %}">&larr; Lobby</a>
+  <h1>{{ table.name }}</h1>
+  <p>Your balance: {{ balance }}</p>
+
+  {% for m in messages %}<p><strong>{{ m }}</strong></p>{% endfor %}
+
+  <p>Street: {{ table.street }} | Pot: {{ table.pot }} | Current bet: {{ table.current_bet }}</p>
+  <p>Board: {% for c in table.community %}[{{ c }}] {% empty %}-{% endfor %}</p>
+  {% if table.last_result %}<p><em>{{ table.last_result }}</em></p>{% endif %}
+
+  <table border="1" cellpadding="6">
+    <tr><th>Seat</th><th>Player</th><th>Stack</th><th>Bet</th><th>Cards</th><th></th></tr>
+    {% for s in seats %}
+    <tr>
+      <td>{{ s.position|add:1 }}</td>
+      <td>{{ s.user.username }}{% if s.position == table.dealer_position %} (D){% endif %}</td>
+      <td>{{ s.stack }}</td>
+      <td>{{ s.bet }}</td>
+      <td>{% for c in s.visible_cards %}[{{ c }}] {% endfor %}</td>
+      <td>{% if s.folded %}folded{% elif s.is_turn %}&larr; to act{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  {% if not me %}
+    <form method="post" action="{% url 'poker_join' table.pk %}">{% csrf_token %}
+      <input type="number" name="buy_in" value="{{ table.min_buy_in }}" min="{{ table.min_buy_in }}">
+      <button>Sit down</button>
+    </form>
+  {% else %}
+    {% if not table.hand_active %}
+      <form method="post" action="{% url 'poker_start' table.pk %}">{% csrf_token %}
+        <button>Deal new hand</button>
+      </form>
+    {% endif %}
+
+    {% if my_turn %}
+      <form method="post" action="{% url 'poker_action' table.pk %}">{% csrf_token %}
+        <button name="action" value="fold">Fold</button>
+        {% if to_call == 0 %}
+          <button name="action" value="check">Check</button>
+        {% else %}
+          <button name="action" value="call">Call {{ to_call }}</button>
+        {% endif %}
+        <input type="number" name="amount" value="{{ min_raise }}" min="{{ min_raise }}">
+        <button name="action" value="raise">Raise to</button>
+      </form>
+    {% endif %}
+
+    <form method="post" action="{% url 'poker_leave' table.pk %}">{% csrf_token %}
+      <button>Leave table (cash out)</button>
+    </form>
+  {% endif %}
+
+  <script>
+    // reload the page whenever someone changes the table state
+    setInterval(async () => {
+      const r = await fetch("{% url 'poker_state' table.pk %}");
+      const d = await r.json();
+      if (d.version !== "{{ version }}") location.reload();
+    }, 2000);
+  </script>
+</body>
+</html>
