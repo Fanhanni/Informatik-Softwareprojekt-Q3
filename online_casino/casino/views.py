@@ -314,3 +314,66 @@ def blackjack_advance(request):
         "results": results,
         "payouts": payouts,
     })
+from .craps_logic import roll_dice, resolve_come_out, resolve_point_roll
+import json
+
+
+def craps(request):
+    return render(request, 'casino/craps.html')
+
+
+@require_POST
+def craps_roll(request):
+    """
+    Handles both the come-out roll (no point set yet) and point rolls
+    (point already set in session), based on current session state.
+    """
+    try:
+        bet_amount = int(json.loads(request.body).get("bet", 10))
+    except (ValueError, json.JSONDecodeError):
+        bet_amount = 10
+
+    point = request.session.get("craps_point")
+
+    die1, die2, total = roll_dice()
+
+    if point is None:
+        # Come-out roll.
+        status, result, payout = resolve_come_out(total, bet_amount)
+        if status == "point_set":
+            request.session["craps_point"] = total
+            request.session["craps_bet"] = bet_amount
+        else:
+            request.session["craps_point"] = None
+            request.session["craps_bet"] = None
+
+        return JsonResponse({
+            "die1": die1,
+            "die2": die2,
+            "total": total,
+            "status": status,
+            "result": result,
+            "payout": payout,
+            "point": request.session.get("craps_point"),
+            "is_come_out": True,
+        })
+
+    else:
+        # Point roll.
+        bet_amount = request.session.get("craps_bet", bet_amount)
+        status, result, payout = resolve_point_roll(total, point, bet_amount)
+
+        if status in ("win", "lose"):
+            request.session["craps_point"] = None
+            request.session["craps_bet"] = None
+
+        return JsonResponse({
+            "die1": die1,
+            "die2": die2,
+            "total": total,
+            "status": status,
+            "result": result,
+            "payout": payout,
+            "point": request.session.get("craps_point"),
+            "is_come_out": False,
+        })
