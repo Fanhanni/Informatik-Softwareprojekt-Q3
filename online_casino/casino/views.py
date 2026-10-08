@@ -26,7 +26,6 @@ def online_casino(request):
 def poker(request):
     return render(request, 'casino/poker.html')
 
-
 def roulette(request):
     return render(request, 'casino/roulette.html')
 
@@ -314,85 +313,4 @@ def blackjack_advance(request):
         "cpu_totals": [hand_value(h) for h in cpu_hands],
         "results": results,
         "payouts": payouts,
-    })
-
-
-# ---------------------------------------------------------------------------
-# Craps
-# ---------------------------------------------------------------------------
-
-def craps(request):
-    return render(request, 'casino/craps.html')
-
-
-@require_POST
-def craps_roll(request):
-    try:
-        bet_amount = int(json.loads(request.body).get("bet", 10))
-    except (ValueError, TypeError, json.JSONDecodeError):
-        bet_amount = 10
-
-    point = request.session.get("craps_point")
-    die1, die2, total = roll_dice()
-
-    if point is None:
-        status, result, payout = resolve_come_out(total, bet_amount)
-        if status == "point_set":
-            request.session["craps_point"] = total
-            request.session["craps_bet"] = bet_amount
-        else:
-            request.session["craps_point"] = None
-            request.session["craps_bet"] = None
-        is_come_out = True
-    else:
-        bet_amount = request.session.get("craps_bet", bet_amount)
-        status, result, payout = resolve_point_roll(total, point, bet_amount)
-        if status in ("win", "lose"):
-            request.session["craps_point"] = None
-            request.session["craps_bet"] = None
-        is_come_out = False
-
-    return JsonResponse({
-        "die1": die1,
-        "die2": die2,
-        "total": total,
-        "status": status,
-        "result": result,
-        "payout": payout,
-        "point": request.session.get("craps_point"),
-        "is_come_out": is_come_out,
-    })
-
-
-# ---------------------------------------------------------------------------
-# Baccarat
-# ---------------------------------------------------------------------------
-
-def baccarat(request):
-    return render(request, 'casino/baccarat.html')
-
-
-@require_POST
-def baccarat_deal(request):
-    try:
-        body = json.loads(request.body)
-        bet_amount = int(body.get("bet", 10))
-        bet_type = body.get("bet_on", "player")
-    except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
-        bet_amount, bet_type = 10, "player"
-
-    if bet_type not in ("player", "banker", "tie"):
-        bet_type = "player"
-    if bet_amount < 1:
-        bet_amount = 1
-
-    round_data = play_round()
-    payout = settle_bet(bet_type, bet_amount, round_data["winner"])
-
-    return JsonResponse({
-        **round_data,
-        "bet_on": bet_type,
-        "bet": bet_amount,
-        "payout": payout,
-        "net": round(payout - bet_amount, 2),
     })

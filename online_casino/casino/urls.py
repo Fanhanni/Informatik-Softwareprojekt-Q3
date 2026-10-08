@@ -23,6 +23,7 @@ urlpatterns = [
     path('blackjack/', views.blackjack, name='blackjack'),
     path('poker/', views.poker, name='poker'),
     path('roulette/', views.roulette, name='roulette'),
+    path('roulette/spin/', views.roulette_spin, name='roulette_spin'),
     path('baccarat/', views.baccarat, name='baccarat'),
     path('craps/', views.craps, name='craps'),
 
