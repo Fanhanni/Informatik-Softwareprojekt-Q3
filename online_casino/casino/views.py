@@ -2,9 +2,7 @@ from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, JsonResponse, Http404
 from django.views.decorators.http import require_POST
 import json
-
-from .slot_config import SLOT_MACHINES
-from .slot_logic import spin_reels, calculate_payout, spin_bonus_reel, apply_bonus
+from .baccarat_logic import play_round, settle_bet
 
 
 def online_casino(request):
@@ -22,6 +20,35 @@ def roulette(request):
 
 def baccarat(request):
     return render(request, 'casino/baccarat.html')
+
+def baccarat(request):
+    return render(request, 'casino/baccarat.html')
+
+
+@require_POST
+def baccarat_deal(request):
+    try:
+        body = json.loads(request.body)
+        bet_amount = int(body.get("bet", 10))
+        bet_type = body.get("bet_on", "player")
+    except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
+        bet_amount, bet_type = 10, "player"
+
+    if bet_type not in ("player", "banker", "tie"):
+        bet_type = "player"
+    if bet_amount < 1:
+        bet_amount = 1
+
+    round_data = play_round()
+    payout = settle_bet(bet_type, bet_amount, round_data["winner"])
+
+    return JsonResponse({
+        **round_data,
+        "bet_on": bet_type,
+        "bet": bet_amount,
+        "payout": payout,
+        "net": round(payout - bet_amount, 2),
+    })
 
 def craps(request):
     return render(request, 'casino/craps.html')

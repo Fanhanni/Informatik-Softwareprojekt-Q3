@@ -39,4 +39,7 @@ urlpatterns = [
     
     path('craps/', views.craps, name='craps'),
     path('craps/roll/', views.craps_roll, name='craps_roll'),
+
+    path('baccarat/', views.baccarat, name='baccarat'),
+    path('baccarat/deal/', views.baccarat_deal, name='baccarat_deal'),
 ]

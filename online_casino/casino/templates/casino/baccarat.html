@@ -1,17 +1,494 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Blackjack - Online Casino</title>
-    <link rel="stylesheet" href="{% static 'pages/style.css' %}">
-    <script src="{% static 'pages/theme.js' %}"></script>
+    <title>Baccarat - Online Casino</title>
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+            background: radial-gradient(ellipse at center, #1a1a1a 0%, #000 100%);
+            color: white;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .table-felt {
+            position: relative;
+            background:
+                radial-gradient(ellipse at center, #12803f 0%, #0a5128 55%, #063319 100%);
+            border: 14px solid #5c3a1e;
+            border-radius: 50% / 22%;
+            width: 100%;
+            max-width: 980px;
+            padding: 2.5rem 3rem 2rem;
+            box-sizing: border-box;
+            box-shadow:
+                inset 0 0 80px rgba(0,0,0,0.65),
+                0 0 0 3px #8a5a2b,
+                0 0 40px rgba(0,0,0,0.9);
+        }
+        /* Thin gold inlay line inside the felt, like a real table. */
+        .table-felt::before {
+            content: "";
+            position: absolute;
+            inset: 14px;
+            border: 2px solid rgba(212, 175, 55, 0.45);
+            border-radius: 50% / 22%;
+            pointer-events: none;
+        }
+        h1 {
+            text-align: center;
+            margin: 0 0 1.2rem 0;
+            font-size: 2.2rem;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #fff3b0, #d4af37 60%, #9a7414);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: none;
+        }
+        .hands-row {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+        .hand-zone {
+            flex: 1 1 280px;
+            max-width: 340px;
+            min-height: 190px;
+            background: rgba(0,0,0,0.22);
+            border: 2px solid rgba(212,175,55,0.35);
+            border-radius: 16px;
+            padding: 0.8rem;
+            text-align: center;
+            transition: box-shadow 0.3s, border-color 0.3s;
+        }
+        .hand-zone.player-zone { border-top: 4px solid #3b82f6; }
+        .hand-zone.banker-zone { border-top: 4px solid #e04848; }
+        .hand-zone.winner {
+            border-color: gold;
+            box-shadow: 0 0 22px gold;
+        }
+        .zone-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.7rem;
+            margin-bottom: 0.6rem;
+        }
+        .zone-label {
+            font-size: 0.95rem;
+            color: #f0d77a;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        .total-badge {
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: 50%;
+            border: 2px solid gold;
+            background: rgba(0,0,0,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #fff;
+            visibility: hidden;
+        }
+        .total-badge.visible { visibility: visible; }
+        @keyframes badge-pop {
+            0% { transform: scale(0.6); }
+            60% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+        .total-badge.pop { animation: badge-pop 0.3s ease-out; }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            min-height: 4.6rem;
+        }
+        @keyframes deal-in {
+            0% {
+                transform: translateY(-40px) scale(0.7) rotate(-8deg);
+                opacity: 0;
+            }
+            60% {
+                transform: translateY(4px) scale(1.05) rotate(2deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+        .card {
+            background: linear-gradient(145deg, #ffffff, #e8e8e8);
+            color: #111;
+            width: 3rem;
+            height: 4.3rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+            border: 1px solid #ccc;
+            animation: deal-in 0.35s ease-out backwards;
+        }
+        .card.red { color: #c0392b; }
+
+        .bet-row {
+            display: flex;
+            justify-content: center;
+            gap: 1.4rem;
+            flex-wrap: wrap;
+            margin: 1.4rem 0 1rem;
+        }
+        .bet-spot {
+            position: relative;
+            width: 150px;
+            padding: 0.9rem 0.5rem;
+            background: rgba(0,0,0,0.2);
+            border: 2px solid rgba(212,175,55,0.5);
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            color: #f0d77a;
+            font-family: inherit;
+            transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+        }
+        .bet-spot:hover { transform: translateY(-2px); }
+        .bet-spot .spot-name {
+            display: block;
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .bet-spot .spot-odds {
+            display: block;
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-top: 0.2rem;
+        }
+        .bet-spot.selected {
+            background: rgba(212,175,55,0.18);
+            border-color: gold;
+            box-shadow: 0 0 14px rgba(255,215,0,0.55);
+            color: #fff;
+        }
+        .bet-spot.win-flash {
+            box-shadow: 0 0 26px gold;
+            border-color: gold;
+        }
+        .chip {
+            position: absolute;
+            top: -14px;
+            right: -12px;
+            width: 2.7rem;
+            height: 2.7rem;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ea5b5b, #a01919);
+            border: 3px dashed rgba(255,255,255,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+        }
+        .bet-spot.selected .chip { display: flex; }
+        .locked .bet-spot { pointer-events: none; opacity: 0.85; }
+
+        @keyframes result-pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        #result-message {
+            text-align: center;
+            font-size: 1.15rem;
+            min-height: 3.2rem;
+            margin: 0.6rem 0;
+            color: gold;
+            text-shadow: 0 0 8px rgba(255,215,0,0.4);
+        }
+        #result-message.show { animation: result-pop 0.4s ease-out; }
+
+        .controls { text-align: center; }
+        button.action {
+            background: linear-gradient(145deg, #d4af37, #b8860b);
+            color: #111;
+            border: none;
+            padding: 0.65rem 1.8rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+        button.action:hover { filter: brightness(1.1); }
+        button.action:disabled { opacity: 0.4; cursor: not-allowed; }
+        input#bet-input {
+            width: 4.5rem;
+            padding: 0.45rem;
+            border-radius: 6px;
+            border: none;
+            text-align: center;
+            font-size: 1rem;
+        }
+        input#bet-input:disabled { opacity: 0.5; }
+
+        .road {
+            display: flex;
+            justify-content: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+            margin-top: 1.1rem;
+            min-height: 1.6rem;
+        }
+        .bead {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .bead.player { background: #2f6fdb; }
+        .bead.banker { background: #c0392b; }
+        .bead.tie { background: #2e9e4f; }
+
+        .home-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.2rem;
+            color: gold;
+            text-decoration: none;
+        }
+    </style>
 </head>
 <body>
-    <a href="/" class="account-link">← Home</a>
-    <div class="container">
+    <div class="table-felt" id="table">
         <h1>Baccarat</h1>
-        <p class="subtitle">Game coming soon</p>
+
+        <div class="hands-row">
+            <div class="hand-zone player-zone" id="player-zone">
+                <div class="zone-header">
+                    <span class="zone-label">Player</span>
+                    <span class="total-badge" id="player-total"></span>
+                </div>
+                <div class="cards" id="player-cards"></div>
+            </div>
+
+            <div class="hand-zone banker-zone" id="banker-zone">
+                <div class="zone-header">
+                    <span class="zone-label">Banker</span>
+                    <span class="total-badge" id="banker-total"></span>
+                </div>
+                <div class="cards" id="banker-cards"></div>
+            </div>
+        </div>
+
+        <div class="bet-row" id="bet-row">
+            <button class="bet-spot selected" data-bet="player" type="button">
+                <span class="spot-name">Player</span>
+                <span class="spot-odds">Pays 1 : 1</span>
+                <span class="chip"></span>
+            </button>
+            <button class="bet-spot" data-bet="tie" type="button">
+                <span class="spot-name">Tie</span>
+                <span class="spot-odds">Pays 8 : 1</span>
+                <span class="chip"></span>
+            </button>
+            <button class="bet-spot" data-bet="banker" type="button">
+                <span class="spot-name">Banker</span>
+                <span class="spot-odds">Pays 0.95 : 1</span>
+                <span class="chip"></span>
+            </button>
+        </div>
+
+        <p id="result-message"></p>
+
+        <div class="controls">
+            Bet: <input type="number" id="bet-input" value="10" min="1">
+            <button class="action" id="deal-button">Deal</button>
+        </div>
+
+        <div class="road" id="road"></div>
+
+        <a href="/" class="home-link">← Home</a>
     </div>
+
+    <script>
+        const csrfToken = "{{ csrf_token }}";
+        const NAMES = { player: "Player", banker: "Banker", tie: "Tie" };
+
+        let selectedBet = "player";
+        let dealing = false;
+        const history = [];
+
+        const betInput = document.getElementById("bet-input");
+        const dealButton = document.getElementById("deal-button");
+        const betRow = document.getElementById("bet-row");
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        function cardHtml(card) {
+            const isRed = card.suit === "♥" || card.suit === "♦";
+            return `<div class="card ${isRed ? "red" : ""}">${card.rank}${card.suit}</div>`;
+        }
+
+        function appendCard(containerId, card) {
+            document.getElementById(containerId).insertAdjacentHTML("beforeend", cardHtml(card));
+        }
+
+        function setTotal(side, total) {
+            const el = document.getElementById(`${side}-total`);
+            el.textContent = total;
+            el.classList.add("visible");
+            el.classList.remove("pop");
+            void el.offsetWidth;
+            el.classList.add("pop");
+        }
+
+        function updateChips() {
+            const amount = parseInt(betInput.value, 10) || 0;
+            document.querySelectorAll(".bet-spot .chip").forEach((chip) => {
+                chip.textContent = amount;
+            });
+        }
+
+        function selectBet(type) {
+            selectedBet = type;
+            document.querySelectorAll(".bet-spot").forEach((spot) => {
+                spot.classList.toggle("selected", spot.dataset.bet === type);
+            });
+        }
+
+        function setLocked(isLocked) {
+            betRow.classList.toggle("locked", isLocked);
+            betInput.disabled = isLocked;
+            dealButton.disabled = isLocked;
+        }
+
+        function showResultMessage(html) {
+            const msgEl = document.getElementById("result-message");
+            msgEl.innerHTML = html;
+            msgEl.classList.remove("show");
+            void msgEl.offsetWidth;
+            msgEl.classList.add("show");
+        }
+
+        function clearTable() {
+            ["player", "banker"].forEach((side) => {
+                document.getElementById(`${side}-cards`).innerHTML = "";
+                const badge = document.getElementById(`${side}-total`);
+                badge.textContent = "";
+                badge.classList.remove("visible", "pop");
+                document.getElementById(`${side}-zone`).classList.remove("winner");
+            });
+            document.querySelectorAll(".bet-spot").forEach((s) => s.classList.remove("win-flash"));
+            document.getElementById("result-message").innerHTML = "";
+        }
+
+        function addToRoad(winner) {
+            history.push(winner);
+            if (history.length > 18) history.shift();
+            document.getElementById("road").innerHTML = history
+                .map((w) => `<div class="bead ${w}">${w === "tie" ? "T" : w === "player" ? "P" : "B"}</div>`)
+                .join("");
+        }
+
+        function finishRound(data) {
+            if (data.winner === "tie") {
+                document.getElementById("player-zone").classList.add("winner");
+                document.getElementById("banker-zone").classList.add("winner");
+            } else {
+                document.getElementById(`${data.winner}-zone`).classList.add("winner");
+            }
+
+            let outcome;
+            if (data.winner === "tie") {
+                outcome = `Tie at ${data.player_total}!`;
+            } else {
+                const high = Math.max(data.player_total, data.banker_total);
+                const low = Math.min(data.player_total, data.banker_total);
+                outcome = `${NAMES[data.winner]} wins ${high} to ${low}!`;
+            }
+            if (data.natural) outcome = `Natural! ${outcome}`;
+
+            let personal;
+            if (data.net > 0) {
+                personal = `🎉 You won ${data.net.toFixed(2)}!`;
+                document.querySelector(`.bet-spot[data-bet="${data.bet_on}"]`).classList.add("win-flash");
+            } else if (data.net === 0) {
+                personal = `🤝 Push — bet of ${data.bet} returned.`;
+            } else {
+                personal = `You lost ${data.bet}.`;
+            }
+
+            showResultMessage(`${outcome}<br>${personal}`);
+            addToRoad(data.winner);
+        }
+
+        async function deal() {
+            if (dealing) return;
+            const bet = parseInt(betInput.value, 10);
+            const safeBet = bet && bet > 0 ? bet : 10;
+
+            dealing = true;
+            setLocked(true);
+            clearTable();
+
+            let data;
+            try {
+                const res = await fetch("/casino/baccarat/deal/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+                    body: JSON.stringify({ bet: safeBet, bet_on: selectedBet }),
+                });
+                data = await res.json();
+            } catch (err) {
+                showResultMessage("Something went wrong dealing the cards. Please try again.");
+                dealing = false;
+                setLocked(false);
+                return;
+            }
+
+            for (const ev of data.events) {
+                appendCard(`${ev.to}-cards`, ev.card);
+                setTotal("player", ev.player_total);
+                setTotal("banker", ev.banker_total);
+                await sleep(650);
+            }
+
+            finishRound(data);
+            dealing = false;
+            setLocked(false);
+        }
+
+        document.querySelectorAll(".bet-spot").forEach((spot) => {
+            spot.addEventListener("click", () => selectBet(spot.dataset.bet));
+        });
+        betInput.addEventListener("input", updateChips);
+        dealButton.addEventListener("click", deal);
+
+        updateChips();
+    </script>
 </body>
 </html>
