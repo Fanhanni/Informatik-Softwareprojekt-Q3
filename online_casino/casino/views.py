@@ -401,10 +401,8 @@ def roulette_spin(request):
     number = roulette_spin_number()
     result = settle(bets, number)
 
-    # TODO: check these two keys against what settle() in roulette_logic.py
-    # really returns, and rename them if they are called something else.
     total_stake = result["total_bet"]
-    total_payout = result["payout"]
+    total_payout = result["total_return"]
 
     try:
         with transaction.atomic():
