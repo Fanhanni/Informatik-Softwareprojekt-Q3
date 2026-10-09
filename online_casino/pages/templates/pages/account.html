@@ -15,6 +15,9 @@
         {% if profile %}
         <div class="game-list">
             <div class="game-card settings-card">
+                <span class="game-name">🪙 Balance: {{ balance|floatformat:2 }}</span>
+            </div>
+            <div class="game-card settings-card">
                 <span class="game-name">Name: {{ profile.user.first_name }} {{ profile.user.last_name }}</span>
             </div>
             <div class="game-card settings-card">

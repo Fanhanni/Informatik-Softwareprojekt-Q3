@@ -2,8 +2,12 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.http import JsonResponse
+from django.utils.http import url_has_allowed_host_and_scheme
+
 from .forms import SignUpForm
 from .models import Profile
+from .wallet import api_login_required, get_balance, get_profile, money_json
 
 
 def home(request):
@@ -16,20 +20,37 @@ def settings(request):
 
 @login_required(login_url='/accounts/login/')
 def account(request):
-    try:
-        profile = Profile.objects.get(user=request.user)
-    except Profile.DoesNotExist:
-        profile = None
-    return render(request, 'pages/account.html', {'profile': profile})
+    # get_profile() creates a profile on the fly for accounts that have none
+    # (e.g. admins made with createsuperuser), so every player has a balance.
+    profile = get_profile(request.user)
+    return render(request, 'pages/account.html', {
+        'profile': profile,
+        'balance': profile.balance,
+    })
+
+
+@api_login_required
+def balance_api(request):
+    """Current balance as JSON, used by the balance badge on every page."""
+    return JsonResponse({'balance': money_json(get_balance(request.user))})
 
 
 def login_view(request):
+    # The login form posts back to the same URL, so ?next=... survives.
+    next_url = request.GET.get('next', '')
+
     if request.method == 'POST':
         username = request.POST['username']
         password = request.POST['password']
         user = authenticate(request, username=username, password=password)
         if user is not None:
             auth_login(request, user)
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
             return redirect('account')
         else:
             return render(request, 'pages/login.html', {'form': {'errors': True}})
@@ -42,10 +63,14 @@ def signup_view(request):
         if form.is_valid():
             with transaction.atomic():
                 user = form.save()
-                Profile.objects.create(
+                # update_or_create keeps this safe even if a signal has already
+                # created the profile. New profiles start with the default balance.
+                Profile.objects.update_or_create(
                     user=user,
-                    date_of_birth=form.cleaned_data['birth_date'],
-                    phone_number=form.cleaned_data['phone_number'],
+                    defaults={
+                        'date_of_birth': form.cleaned_data['birth_date'],
+                        'phone_number': form.cleaned_data['phone_number'],
+                    },
                 )
             auth_login(request, user)
             return redirect('account')

@@ -284,6 +284,7 @@
     </style>
 </head>
 <body>
+    {% include "pages/_wallet_bar.html" %}
     <div class="table-felt" id="table">
         <h1>Baccarat</h1>
 
@@ -462,7 +463,14 @@
                     headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
                     body: JSON.stringify({ bet: safeBet, bet_on: selectedBet }),
                 });
-                data = await res.json();
+                data = await Wallet.readJson(res);
+                const errorMessage = Wallet.errorMessage(res, data);
+                if (errorMessage) {
+                    showResultMessage(errorMessage);
+                    dealing = false;
+                    setLocked(false);
+                    return;
+                }
             } catch (err) {
                 showResultMessage("Something went wrong dealing the cards. Please try again.");
                 dealing = false;
@@ -478,6 +486,7 @@
             }
 
             finishRound(data);
+            Wallet.set(data.balance);
             dealing = false;
             setLocked(false);
         }

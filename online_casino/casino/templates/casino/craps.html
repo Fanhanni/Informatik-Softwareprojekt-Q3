@@ -197,6 +197,7 @@
     </style>
 </head>
 <body>
+    {% include "pages/_wallet_bar.html" %}
     <h1>🎲 Craps Table 🎲</h1>
     <p class="instructions">Drag a die toward the back wall and release to throw</p>
 
@@ -399,7 +400,7 @@
         function handleSettle() {
             settledCount++;
             if (settledCount === 2) {
-                const bet = parseInt(document.getElementById('bet-input').value, 10) || 10;
+                const bet = rollResultData.bet;
                 document.getElementById('total-display').textContent = `Total: ${rollResultData.total}`;
 
                 const messages = {
@@ -412,8 +413,16 @@
                 };
                 showResultMessage(messages[rollResultData.result] || '');
                 updatePointBoxes(rollResultData.point);
+                Wallet.set(rollResultData.balance);
                 rollInFlight = false;
             }
+        }
+
+        // Puts both dice back at their resting spots (used when a throw is refused).
+        function resetDice(...dice) {
+            dice.forEach(el => {
+                el.style.transform = `translate(calc(-50% + ${parseFloat(el.dataset.restX)}px), -50%)`;
+            });
         }
 
         async function triggerRoll(die1El, die2El, vx1, vy1, vx2, vy2) {
@@ -428,7 +437,14 @@
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
                 body: JSON.stringify({ bet }),
             });
-            rollResultData = await res.json();
+            rollResultData = await Wallet.readJson(res);
+            const errorMessage = Wallet.errorMessage(res, rollResultData);
+            if (errorMessage) {
+                showResultMessage(errorMessage);
+                resetDice(die1El, die2El);
+                rollInFlight = false;
+                return;
+            }
 
             physicsThrow(die1El, parseFloat(die1El.dataset.restX), 0, vx1, vy1, rollResultData.die1, handleSettle);
             physicsThrow(die2El, parseFloat(die2El.dataset.restX), 0, vx2, vy2, rollResultData.die2, handleSettle);

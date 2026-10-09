@@ -122,6 +122,7 @@
     </style>
 </head>
 <body>
+    {% include "pages/_wallet_bar.html" %}
     <h1>Casino Dashboard</h1>
 
     <div style="text-align:center; margin-bottom:1rem;">
@@ -256,7 +257,13 @@
                     },
                     body: JSON.stringify({ bet: cfg.bet_cost, play_bonus: playBonus }),
                 });
-                const data = await res.json();
+                const data = await Wallet.readJson(res);
+                const errorMessage = Wallet.errorMessage(res, data);
+                if (errorMessage) {
+                    this.container.querySelector('.result-msg').textContent = errorMessage;
+                    if (spinBtn) spinBtn.disabled = false;
+                    return;
+                }
 
                 data.reels.forEach((symbol, i) => {
                     const stripEl = document.getElementById(`socket-${this.index}-strip-${i}`);
@@ -274,6 +281,7 @@
 
                 setTimeout(() => {
                     if (spinBtn) spinBtn.disabled = false;
+                    Wallet.refresh();
 
                     const msgEl = this.container.querySelector('.result-msg');
                     if (data.bonus_played) {
