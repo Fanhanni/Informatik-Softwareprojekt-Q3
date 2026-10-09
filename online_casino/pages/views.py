@@ -62,8 +62,8 @@ def signup_view(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
-                user = form.save()
-                # update_or_create keeps this safe even if a signal has already
+                user = form.save()  # a post_save signal creates the Profile
+                # update_or_create keeps this safe even if the signal has already
                 # created the profile. New profiles start with the default balance.
                 Profile.objects.update_or_create(
                     user=user,
@@ -77,7 +77,6 @@ def signup_view(request):
     else:
         form = SignUpForm()
     return render(request, 'pages/signup.html', {'form': form})
-
 
 def logout_view(request):
     auth_logout(request)

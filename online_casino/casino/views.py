@@ -28,6 +28,10 @@ from .blackjack_logic import (
 )
 from .craps_logic import roll_dice, resolve_come_out, resolve_point_roll
 from .baccarat_logic import play_round, settle_bet
+from .roulette_logic import (
+    WHEEL_ORDER, RED, parse_bets, settle,
+    spin as roulette_spin_number, color as roulette_color,
+)
 
 # Game pages need a logged-in player (the money belongs to the account).
 # An anonymous visitor is sent to the login page and brought back afterwards.
@@ -44,10 +48,6 @@ def online_casino(request):
 
 def poker(request):
     return render(request, 'casino/poker.html')
-
-
-def roulette(request):
-    return render(request, 'casino/roulette.html')
 
 
 # ---------------------------------------------------------------------------
@@ -371,6 +371,52 @@ def blackjack_advance(request):
         "cpu_totals": [hand_value(h) for h in cpu_hands],
         "results": results,
         "payouts": payouts,
+        "balance": money_json(balance),
+    })
+
+
+# ---------------------------------------------------------------------------
+# Roulette
+#
+# Money flow: the total stake of all bets is taken, then the total payout
+# is paid out, both inside one transaction.
+# ---------------------------------------------------------------------------
+
+@login_required(login_url=LOGIN_URL)
+def roulette(request):
+    return render(request, 'casino/roulette.html', {
+        "wheel_order": WHEEL_ORDER,
+        "reds": sorted(RED),
+    })
+
+
+@require_POST
+@api_login_required
+def roulette_spin(request):
+    body = read_json(request)
+    bets = parse_bets(body.get("bets") if isinstance(body, dict) else None)
+    if bets is None:
+        return JsonResponse({"error": "Invalid bets"}, status=400)
+
+    number = roulette_spin_number()
+    result = settle(bets, number)
+
+    # TODO: check these two keys against what settle() in roulette_logic.py
+    # really returns, and rename them if they are called something else.
+    total_stake = result["total_bet"]
+    total_payout = result["payout"]
+
+    try:
+        with transaction.atomic():
+            debit(request.user, total_stake)
+            balance = credit(request.user, total_payout)
+    except InsufficientFunds:
+        return insufficient_funds_response(request.user)
+
+    return JsonResponse({
+        "number": number,
+        "color": roulette_color(number),
+        **result,
         "balance": money_json(balance),
     })
 

@@ -6,6 +6,10 @@ urlpatterns = [
     path('poker/', views.poker, name='poker'),
     path('roulette/', views.roulette, name='roulette'),
 
+    path('roulette/spin/', views.roulette_spin, name='roulette_spin'),
+    path('baccarat/', views.baccarat, name='baccarat'),
+    path('craps/', views.craps, name='craps'),
+
     # Slots
     path('slots/<str:machine_key>/', views.slot_machine, name='slot_machine'),
     path('slots/<str:machine_key>/spin/', views.slot_spin, name='slot_spin'),
