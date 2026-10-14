@@ -22,6 +22,7 @@ urlpatterns = [
     path('', views.online_casino, name='online_casino'),
     path('blackjack/', views.blackjack, name='blackjack'),
     path('roulette/', views.roulette, name='roulette'),
+    path('roulette/spin/', views.roulette_spin, name='roulette_spin'),
     path('baccarat/', views.baccarat, name='baccarat'),
     path('craps/', views.craps, name='craps'),
 
@@ -35,6 +36,7 @@ urlpatterns = [
     path('blackjack/split/', views.blackjack_split, name='blackjack_split'),
     path('blackjack/stand-hand/', views.blackjack_stand_hand, name='blackjack_stand_hand'),
     path('blackjack/advance/', views.blackjack_advance, name='blackjack_advance'),
+<<<<<<< HEAD
     path('poker/', views.poker_lobby, name='poker_lobby'),
     path('poker/<int:table_id>/', views.poker_table, name='poker_table'),
     path('poker/<int:table_id>/state/', views.poker_state, name='poker_state'),
@@ -42,4 +44,12 @@ urlpatterns = [
     path('poker/<int:table_id>/leave/', views.poker_leave, name='poker_leave'),
     path('poker/<int:table_id>/start/', views.poker_start, name='poker_start'),
     path('poker/<int:table_id>/action/', views.poker_action, name='poker_action'),
+=======
+    
+    path('craps/', views.craps, name='craps'),
+    path('craps/roll/', views.craps_roll, name='craps_roll'),
+
+    path('baccarat/', views.baccarat, name='baccarat'),
+    path('baccarat/deal/', views.baccarat_deal, name='baccarat_deal'),
+>>>>>>> origin/main
 ]

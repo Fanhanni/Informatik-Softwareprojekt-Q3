@@ -2,15 +2,272 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Blackjack - Online Casino</title>
-    <link rel="stylesheet" href="{% static 'pages/style.css' %}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roulette - Online Casino</title>
+<link rel="stylesheet" href="{% static 'pages/style.css' %}">
+<script src="{% static 'pages/theme.js' %}"></script>
+<style>
+:root{--felt:#0c2a2f;--felt2:#071a1e;--brass:#c8a24a;--ivory:#f3ead7;--ruby:#b3262e;--ebony:#17191c;--zero:#1e7a46}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ivory);font-family:Georgia,'Times New Roman',serif;
+  background:radial-gradient(ellipse at 50% 0%,var(--felt) 0%,var(--felt2) 75%)}
+.page{max-width:1280px;margin:0 auto;padding:1rem 1rem 2rem}
+h1{margin:.2rem 0 1rem;text-align:center;font-weight:normal;font-size:2.2rem;letter-spacing:.12em;color:var(--brass)}
+.layout{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:1.5rem;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:1fr}}
+.wheel-box{position:relative;width:100%;max-width:380px;aspect-ratio:1;margin:0 auto;border-radius:50%;
+  background:#2a1a10;box-shadow:0 0 0 6px #4a2e1a,0 0 0 9px var(--brass),0 12px 40px rgba(0,0,0,.7)}
+#rotor,#ballTrack{position:absolute;inset:3%;border-radius:50%}
+#rotor svg{width:100%;height:100%;display:block}
+#ballTrack{pointer-events:none}
+#ball{position:absolute;left:50%;top:3%;width:3.4%;aspect-ratio:1;margin-left:-1.7%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf 60%,#8a8a8a);box-shadow:0 1px 4px rgba(0,0,0,.8)}
+#hub{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#fff;
+  background:radial-gradient(circle at 40% 30%,#4a3a22,#1d150b);border:3px solid var(--brass);
+  box-shadow:inset 0 0 14px rgba(0,0,0,.8)}
+#hub.red{background:var(--ruby)}#hub.black{background:var(--ebony)}#hub.green{background:var(--zero)}
+#hub.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.5)}60%{transform:translate(-50%,-50%) scale(1.15)}100%{transform:translate(-50%,-50%) scale(1)}}
+#history{display:flex;gap:.35rem;justify-content:center;margin:1.2rem 0 .3rem;min-height:2rem;flex-wrap:wrap}
+.h{width:2rem;height:2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;color:#fff;border:1px solid rgba(255,255,255,.25)}
+.red{background:var(--ruby)}.black{background:var(--ebony)}.green{background:var(--zero)}
+.board-wrap{overflow-x:auto;padding:14px 10px 10px}
+#board{display:grid;grid-template-columns:3.4rem repeat(12,minmax(2.6rem,1fr)) 3.4rem;grid-template-rows:repeat(3,3.4rem) 2.6rem 2.6rem;
+  min-width:680px;border:3px solid var(--brass);background:var(--felt2);box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid rgba(200,162,74,.55);
+  cursor:pointer;user-select:none;font-size:1.15rem;color:#fff;transition:filter .15s}
+.cell.red{background:var(--ruby)}.cell.black{background:var(--ebony)}.cell.green{background:var(--zero)}
+.cell.out{background:transparent;font-size:.95rem;color:var(--ivory)}
+.cell:hover,.cell.hl{filter:brightness(1.35)}
+.cell.win-cell{animation:glow .7s ease-in-out 4 alternate}
+@keyframes glow{from{box-shadow:inset 0 0 0 3px gold}to{box-shadow:inset 0 0 18px 4px gold}}
+.hs{position:absolute;z-index:3;cursor:pointer;border-radius:50%}
+.hs.r{right:-9px;top:18%;bottom:18%;width:18px;border-radius:6px}
+.hs.d{bottom:-9px;left:18%;right:18%;height:18px;border-radius:6px}
+.hs.l{left:-9px;top:18%;bottom:18%;width:18px;border-radius:6px}
+.hs.c{right:-9px;bottom:-9px;width:18px;height:18px}
+.hs.tl{left:-9px;top:-9px;width:18px;height:18px}
+.hs:hover{background:rgba(243,234,215,.35)}
+.chip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:1.7rem;height:1.7rem;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font:bold .62rem/1 sans-serif;pointer-events:none;
+  border:3px dashed rgba(255,255,255,.85);box-shadow:0 2px 4px rgba(0,0,0,.7);animation:drop .25s ease-out}
+.chip.win{box-shadow:0 0 12px 4px gold}
+@keyframes drop{from{transform:translate(-50%,-190%) scale(1.5);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.v1{background:#ddd;color:#222}.v5{background:#b3262e;color:#fff}.v10{background:#1d4f9c;color:#fff}
+.v25{background:#1e7a46;color:#fff}.v100{background:#17191c;color:gold}
+.controls{display:flex;flex-wrap:wrap;gap:.8rem 1.6rem;justify-content:center;align-items:center;margin-top:1rem}
+.tray{display:flex;gap:.5rem}
+.tray button{width:3rem;height:3rem;border-radius:50%;font:bold .85rem sans-serif;cursor:pointer;border:3px dashed rgba(255,255,255,.85);
+  box-shadow:0 2px 4px rgba(0,0,0,.6);transition:transform .15s}
+.tray button.sel{transform:translateY(-6px) scale(1.12);outline:3px solid var(--brass);outline-offset:2px}
+.actions button{background:transparent;color:var(--brass);border:1px solid var(--brass);padding:.55rem 1rem;margin:0 .15rem;
+  border-radius:6px;font:inherit;cursor:pointer}
+.actions button:hover:not(:disabled){background:rgba(200,162,74,.18)}
+.actions button:disabled,.tray button:disabled{opacity:.4;cursor:not-allowed}
+#spin-btn{background:var(--brass);color:#1a1209;font-weight:bold;padding:.55rem 2rem}
+#spin-btn:hover:not(:disabled){background:#e0bb5e}
+#info{text-align:center;margin-top:.9rem;min-height:3rem}
+#info b{color:var(--brass)}
+#message{font-size:1.15rem;min-height:1.6rem}
+.home{display:block;text-align:center;margin-top:1.2rem;color:var(--brass);text-decoration:none}
+button:focus-visible,.cell:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
 </head>
 <body>
-    <a href="/" class="account-link">← Home</a>
-    <div class="container">
-        <h1>Roulette</h1>
-        <p class="subtitle">Game coming soon</p>
-    </div>
+<div class="page">
+  <h1>Roulette</h1>
+  <div class="layout">
+    <section>
+      <div class="wheel-box">
+        <div id="rotor"></div>
+        <div id="ballTrack"><div id="ball"></div></div>
+        <div id="hub">&nbsp;</div>
+      </div>
+      <div id="history" aria-label="Recent numbers"></div>
+    </section>
+    <section>
+      <div class="board-wrap"><div id="board" role="grid" aria-label="Roulette betting table"></div></div>
+      <div class="controls">
+        <div class="tray" id="tray"></div>
+        <div class="actions">
+          <button id="undo">Undo</button><button id="clear">Clear</button>
+          <button id="rebet">Rebet</button><button id="double">Double</button>
+          <button id="spin-btn">Spin</button>
+        </div>
+      </div>
+      <div id="info"><div id="message">Choose a chip and click the table. Right-click a spot to remove its chips.</div>
+        <div>Total bet: <b id="total">0</b></div></div>
+    </section>
+  </div>
+  <a href="/" class="home">← Home</a>
+</div>
+
+{{ wheel_order|json_script:"wheel-order" }}
+{{ reds|json_script:"reds" }}
+<script>
+const ORDER = JSON.parse(document.getElementById('wheel-order').textContent);
+const REDS = new Set(JSON.parse(document.getElementById('reds').textContent));
+const CSRF = '{{ csrf_token }}';
+const SPIN_URL = '/casino/roulette/spin/';
+const STEP = 360 / ORDER.length;
+const colorOf = n => n === 0 ? 'green' : REDS.has(n) ? 'red' : 'black';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+/* ---------- wheel ---------- */
+(function buildWheel() {
+  const pt = (r, a) => { const t = a * Math.PI / 180; return [(r * Math.sin(t)).toFixed(2), (-r * Math.cos(t)).toFixed(2)]; };
+  const fills = { red: '#b3262e', black: '#17191c', green: '#1e7a46' };
+  let s = '<svg viewBox="-100 -100 200 200"><circle r="100" fill="#4a2e1a"/><circle r="94" fill="#2a1a10"/>';
+  ORDER.forEach((n, i) => {
+    const a = i * STEP, h = STEP / 2, r1 = 60, r2 = 91;
+    const [x1, y1] = pt(r2, a - h), [x2, y2] = pt(r2, a + h), [x3, y3] = pt(r1, a + h), [x4, y4] = pt(r1, a - h);
+    s += `<path d="M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z" fill="${fills[colorOf(n)]}" stroke="#c8a24a" stroke-width=".6"/>`;
+    s += `<text transform="rotate(${a}) translate(0,-76)" text-anchor="middle" dominant-baseline="central" font-size="7" fill="#f3ead7" font-family="Georgia,serif">${n}</text>`;
+  });
+  s += '<circle r="60" fill="#3a2614"/><circle r="52" fill="#1d150b" stroke="#c8a24a" stroke-width="1"/>';
+  for (let k = 0; k < 4; k++) s += `<rect x="-1.5" y="-50" width="3" height="100" fill="#c8a24a" transform="rotate(${k * 45})" opacity=".8"/>`;
+  $('rotor').innerHTML = s + '</svg>';
+})();
+
+/* ---------- board ---------- */
+const board = $('board');
+const cells = {};
+const bets = new Map();
+let history = [], lastBets = [], busy = false, chipValue = 5;
+
+function makeCell(txt, cls, col, row, span, numbers, label) {
+  const d = document.createElement('div');
+  d.className = 'cell ' + cls; d.textContent = txt; d.tabIndex = 0;
+  d.style.gridColumn = span ? `${col} / span ${span}` : col;
+  d.style.gridRow = row;
+  d.setAttribute('aria-label', label || String(txt));
+  bind(d, numbers); board.appendChild(d); return d;
+}
+function bind(el, numbers) {
+  el.addEventListener('click', e => { e.stopPropagation(); place(numbers, el); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); place(numbers, el); } });
+  el.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); remove(numbers); });
+  el.addEventListener('mouseenter', () => numbers.forEach(n => cells[n] && cells[n].classList.add('hl')));
+  el.addEventListener('mouseleave', () => numbers.forEach(n => cells[n] && cells[n].classList.remove('hl')));
+}
+function hotspot(parent, cls, numbers) {
+  const h = document.createElement('div'); h.className = 'hs ' + cls; bind(h, numbers); parent.appendChild(h);
+}
+(function buildBoard() {
+  cells[0] = makeCell(0, 'green', 1, '1 / span 3', 0, [0], 'Zero');
+  for (let c = 0; c < 12; c++) for (let r = 0; r < 3; r++) {
+    const n = 3 * c + 3 - r;
+    const el = cells[n] = makeCell(n, colorOf(n), c + 2, r + 1, 0, [n]);
+    if (c < 11) hotspot(el, 'r', [n, n + 3]);
+    if (r < 2) hotspot(el, 'd', [n, n - 1]);
+    if (c < 11 && r < 2) hotspot(el, 'c', [n, n + 3, n - 1, n + 2]);
+    if (r === 2) { hotspot(el, 'd', [n, n + 1, n + 2]); if (c < 11) hotspot(el, 'c', [n, n + 1, n + 2, n + 3, n + 4, n + 5]); }
+    if (c === 0) { hotspot(el, 'l', [0, n]); if (r > 0) hotspot(el, 'tl', [0, n, n + 1]); }
+  }
+  const all = Array.from({ length: 36 }, (_, i) => i + 1);
+  [0, 2, 1].forEach((m, r) => makeCell('2 : 1', 'out', 14, r + 1, 0, all.filter(n => n % 3 === m), 'Column'));
+  ['1st 12', '2nd 12', '3rd 12'].forEach((t, k) => makeCell(t, 'out', 2 + 4 * k, 4, 4, all.slice(12 * k, 12 * k + 12), t));
+  const outs = [['1 – 18', all.slice(0, 18), ''], ['Even', all.filter(n => n % 2 === 0), ''], ['Red', all.filter(n => REDS.has(n)), 'red'],
+    ['Black', all.filter(n => !REDS.has(n)), 'black'], ['Odd', all.filter(n => n % 2 === 1), ''], ['19 – 36', all.slice(18), '']];
+  outs.forEach(([t, nums, cls], k) => makeCell(t, 'out ' + cls, 2 + 2 * k, 5, 2, nums, t));
+})();
+
+/* ---------- chips ---------- */
+const tray = $('tray');
+[1, 5, 10, 25, 100].forEach(v => {
+  const b = document.createElement('button'); b.className = 'v' + v; b.textContent = v;
+  b.addEventListener('click', () => { chipValue = v; [...tray.children].forEach(x => x.classList.toggle('sel', x === b)); });
+  if (v === chipValue) b.classList.add('sel'); tray.appendChild(b);
+});
+const chipClass = a => 'v' + (a >= 100 ? 100 : a >= 25 ? 25 : a >= 10 ? 10 : a >= 5 ? 5 : 1);
+const fmt = a => a >= 1000 ? (a / 1000).toFixed(a % 1000 ? 1 : 0) + 'k' : a;
+const keyOf = numbers => [...numbers].sort((a, b) => a - b).join(',');
+function render(b) {
+  if (b.amount <= 0) { b.chip && b.chip.remove(); bets.delete(b.key); }
+  else {
+    if (!b.chip) { b.chip = document.createElement('div'); b.anchor.appendChild(b.chip); }
+    b.chip.className = 'chip ' + chipClass(b.amount); b.chip.textContent = fmt(b.amount);
+  }
+  $('total').textContent = [...bets.values()].reduce((s, x) => s + x.amount, 0);
+}
+function add(numbers, anchor, amount) {
+  const key = keyOf(numbers);
+  let b = bets.get(key);
+  if (!b) { b = { key, numbers: [...numbers], amount: 0, anchor, chip: null }; bets.set(key, b); }
+  b.amount += amount; render(b); return b;
+}
+const undoStack = [];
+function place(numbers, anchor) {
+  if (busy) return;
+  const b = add(numbers, anchor, chipValue); undoStack.push({ key: b.key, amount: chipValue });
+  $('message').textContent = 'Ready when you are.';
+}
+function remove(numbers) {
+  if (busy) return;
+  const b = bets.get(keyOf(numbers)); if (b) { b.amount = 0; render(b); }
+}
+function clearAll() { [...bets.values()].forEach(b => { b.amount = 0; render(b); }); undoStack.length = 0; }
+
+$('undo').onclick = () => { if (busy) return; const u = undoStack.pop(); const b = u && bets.get(u.key); if (b) { b.amount -= u.amount; render(b); } };
+$('clear').onclick = () => { if (!busy) clearAll(); };
+$('rebet').onclick = () => { if (busy) return; clearAll(); lastBets.forEach(l => add(l.numbers, l.anchor, l.amount)); };
+$('double').onclick = () => { if (busy) return; [...bets.values()].forEach(b => { b.amount *= 2; render(b); }); };
+
+/* ---------- spin ---------- */
+let rotorAngle = 0;
+const setBusy = v => { busy = v; document.querySelectorAll('.controls button').forEach(b => b.disabled = v); };
+const norm = a => ((a % 360) + 360) % 360;
+
+function animateTo(number) {
+  const dur = reduce ? 600 : 6200;
+  const idx = ORDER.indexOf(number);
+  const from = rotorAngle;
+  const to = from + (reduce ? 0 : 1440) + norm(-idx * STEP - from);
+  const rot = $('rotor').animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }],
+    { duration: dur, easing: 'cubic-bezier(.15,.6,.2,1)', fill: 'forwards' });
+  const bt = $('ballTrack').animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${reduce ? 0 : -2520}deg)` }],
+    { duration: dur * .9, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  const drop = $('ball').animate([{ top: '3%' }, { top: '3%', offset: .6 }, { top: '9%', offset: .82 }, { top: '7.5%', offset: .9 }, { top: '10.5%' }],
+    { duration: dur, easing: 'ease-in', fill: 'forwards' });
+  return rot.finished.then(() => {
+    rotorAngle = to; $('rotor').style.transform = `rotate(${to}deg)`; rot.cancel();
+    $('ballTrack').style.transform = 'rotate(0deg)'; bt.cancel();
+    $('ball').style.top = '10.5%'; drop.cancel();
+  });
+}
+
+$('spin-btn').onclick = async () => {
+  if (busy) return;
+  if (!bets.size) { $('message').textContent = 'Place at least one bet first.'; return; }
+  const snapshot = [...bets.values()].map(b => ({ numbers: b.numbers, amount: b.amount, anchor: b.anchor }));
+  setBusy(true);
+  document.querySelectorAll('.win-cell').forEach(c => c.classList.remove('win-cell'));
+  $('hub').className = ''; $('hub').innerHTML = '&nbsp;'; $('ball').style.top = '3%';
+  $('message').textContent = 'No more bets…';
+  let data;
+  try {
+    const res = await fetch(SPIN_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ bets: snapshot.map(({ numbers, amount }) => ({ numbers, amount })) }) });
+    data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Spin failed');
+  } catch (e) { $('message').textContent = 'Could not spin: ' + e.message; setBusy(false); return; }
+
+  await animateTo(data.number);
+  const hub = $('hub'); hub.textContent = data.number; hub.className = data.color + ' pop';
+  cells[data.number].classList.add('win-cell');
+  history.unshift(data.number); history = history.slice(0, 14);
+  $('history').innerHTML = history.map(n => `<span class="h ${colorOf(n)}">${n}</span>`).join('');
+
+  bets.forEach(b => { if (b.chip) b.chip.classList.toggle('win', b.numbers.includes(data.number)); });
+  const sign = data.net > 0 ? '+' : '';
+  $('message').innerHTML = `<b>${data.number} ${data.color}.</b> ` + (data.total_return
+    ? `Your bets returned ${data.total_return} (${sign}${data.net}).` : 'No winning bets this round.');
+  lastBets = snapshot;
+  setTimeout(() => { clearAll(); setBusy(false); }, reduce ? 300 : 2200);
+};
+</script>
 </body>
 </html>

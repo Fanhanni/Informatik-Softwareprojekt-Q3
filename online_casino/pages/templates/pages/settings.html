@@ -5,22 +5,100 @@
     <meta charset="UTF-8">
     <title>Settings - Online Casino</title>
     <link rel="stylesheet" href="{% static 'pages/style.css' %}">
+    <script src="{% static 'pages/theme.js' %}"></script>
 </head>
 <body>
+    <a href="/" class="account-link">← Home</a>
     <div class="container">
         <h1>⚙ Settings</h1>
         <p class="subtitle">Manage your preferences</p>
 
         <div class="game-list">
+
             <div class="game-card settings-card">
-                <span class="game-name">Sound: On</span>
+                <span class="game-name">Sound</span>
+                <button id="sound-toggle" class="sound-btn">
+                    <span class="sound-icon">🔊</span>
+                    <span class="sound-label">On</span>
+                </button>
             </div>
+
+            <div class="game-card settings-card brightness-card">
+                <span class="game-name">Brightness</span>
+                <input type="range" id="brightness-slider" min="50" max="150" value="100">
+            </div>
+
+            <div class="game-card settings-card brightness-card">
+                <span class="game-name">🍀 Luck Multiplier: <span id="luck-value">1</span>x</span>
+                <input type="range" id="luck-slider" min="1" max="10" value="1">
+            </div>
+
             <div class="game-card settings-card">
-                <span class="game-name">Starting Balance: 1000</span>
+                <span class="game-name">Table Felt Color</span>
+                <select id="felt-color" class="felt-select">
+                    <option value="green">Classic Green</option>
+                    <option value="red">Deep Red</option>
+                    <option value="blue">Midnight Blue</option>
+                </select>
             </div>
+
         </div>
 
         <a href="/" class="settings-link">← Back to Home</a>
     </div>
+
+    <script>
+        // Sound toggle
+        const soundBtn = document.getElementById('sound-toggle');
+        const soundIcon = soundBtn.querySelector('.sound-icon');
+        const soundLabel = soundBtn.querySelector('.sound-label');
+        let soundOn = localStorage.getItem('soundOn') !== 'false';
+        updateSoundBtn();
+
+        soundBtn.addEventListener('click', () => {
+            soundOn = !soundOn;
+            localStorage.setItem('soundOn', soundOn);
+            updateSoundBtn();
+        });
+
+        function updateSoundBtn() {
+            soundIcon.textContent = soundOn ? '🔊' : '🔇';
+            soundLabel.textContent = soundOn ? 'On' : 'Off';
+            soundBtn.classList.toggle('toggle-off', !soundOn);
+        }
+
+        // Brightness slider
+        const brightnessSlider = document.getElementById('brightness-slider');
+        const savedBrightness = localStorage.getItem('brightness') || 100;
+        brightnessSlider.value = savedBrightness;
+        applyBrightness(savedBrightness);
+
+        brightnessSlider.addEventListener('input', (e) => {
+            applyBrightness(e.target.value);
+            localStorage.setItem('brightness', e.target.value);
+        });
+
+        function applyBrightness(value) {
+            document.body.style.filter = `brightness(${value}%)`;
+        }
+
+        // Luck multiplier (non-functional / cosmetic only)
+        const luckSlider = document.getElementById('luck-slider');
+        luckSlider.value = localStorage.getItem('luckMultiplier') || 1;
+        luckSlider.addEventListener('input', (e) => {
+            localStorage.setItem('luckMultiplier', e.target.value);
+        });
+
+        // Felt color
+        const feltSelect = document.getElementById('felt-color');
+        const savedFelt = localStorage.getItem('feltColor') || 'green';
+        feltSelect.value = savedFelt;
+
+        feltSelect.addEventListener('change', (e) => {
+            document.body.classList.remove('felt-green', 'felt-red', 'felt-blue');
+            document.body.classList.add('felt-' + e.target.value);
+            localStorage.setItem('feltColor', e.target.value);
+        });
+    </script>
 </body>
 </html>

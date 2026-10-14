@@ -45,18 +45,19 @@ def signup_view(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
-                user = form.save()
-                Profile.objects.create(
+                user = form.save()  # das post_save-Signal legt das Profile an
+                Profile.objects.update_or_create(
                     user=user,
-                    date_of_birth=form.cleaned_data['birth_date'],
-                    phone_number=form.cleaned_data['phone_number'],
+                    defaults={
+                        'date_of_birth': form.cleaned_data['birth_date'],
+                        'phone_number': form.cleaned_data['phone_number'],
+                    },
                 )
             auth_login(request, user)
             return redirect('account')
     else:
         form = SignUpForm()
     return render(request, 'pages/signup.html', {'form': form})
-
 
 def logout_view(request):
     auth_logout(request)
