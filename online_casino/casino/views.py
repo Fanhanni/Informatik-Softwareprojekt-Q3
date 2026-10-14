@@ -1,25 +1,8 @@
-<<<<<<< HEAD
-from django.shortcuts import render, get_object_or_404, redirect
-from django.http import HttpResponse, JsonResponse, Http404
-from django.views.decorators.http import require_POST
-import json
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.db import transaction
-from django.views.decorators.http import require_POST
-
-
-from pages.models import Profile
-from .models import PokerTable, PokerSeat
-from . import poker_logic as poker
-
-=======
 import json
 
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse, Http404
 from django.views.decorators.http import require_POST
->>>>>>> origin/main
 
 from .slot_config import SLOT_MACHINES
 from .slot_logic import spin_reels, calculate_payout, spin_bonus_reel, apply_bonus
@@ -31,8 +14,6 @@ from .blackjack_logic import (
 from .craps_logic import roll_dice, resolve_come_out, resolve_point_roll
 from .baccarat_logic import play_round, settle_bet
 
-LOGIN = "/accounts/login/"
-
 
 # ---------------------------------------------------------------------------
 # Home + placeholder games
@@ -42,17 +23,9 @@ def online_casino(request):
     return HttpResponse("Hello world!")
 
 
-<<<<<<< HEAD
-def blackjack(request):
-    return render(request, 'casino/blackjack.html')
-
-def roulette(request):
-    return render(request, 'casino/roulette.html')
-=======
 def poker(request):
     return render(request, 'casino/poker.html')
 
->>>>>>> origin/main
 
 
 # ---------------------------------------------------------------------------
@@ -340,126 +313,6 @@ def blackjack_advance(request):
         "payouts": payouts,
     })
 
-<<<<<<< HEAD
-LOGIN = "/accounts/login/"
-
-
-@login_required(login_url=LOGIN)
-def poker_lobby(request):
-    return render(request, "casino/poker_lobby.html", {"tables": PokerTable.objects.all()})
-
-
-@login_required(login_url=LOGIN)
-def poker_table(request, table_id):
-    table = get_object_or_404(PokerTable, pk=table_id)
-    seats = list(table.seats.select_related("user").order_by("position"))
-    me = next((s for s in seats if s.user_id == request.user.id), None)
-    reveal = table.street == "showdown"
-
-    for s in seats:
-        show = s.user_id == request.user.id or (reveal and s.in_hand and not s.folded)
-        s.visible_cards = s.hole_cards if show else ["??"] * len(s.hole_cards)
-        s.is_turn = table.hand_active and s.position == table.turn_position
-
-    profile, _ = Profile.objects.get_or_create(user=request.user)
-    return render(request, "casino/poker_table.html", {
-        "table": table,
-        "seats": seats,
-        "me": me,
-        "my_turn": bool(me and me.is_turn),
-        "to_call": max(table.current_bet - me.bet, 0) if me else 0,
-        "min_raise": table.current_bet + table.big_blind,
-        "balance": profile.balance,
-        "version": table.updated_at.isoformat(),
-    })
-
-
-@login_required(login_url=LOGIN)
-def poker_state(request, table_id):
-    table = get_object_or_404(PokerTable, pk=table_id)
-    return JsonResponse({"version": table.updated_at.isoformat()})
-
-
-@login_required(login_url=LOGIN)
-@require_POST
-def poker_join(request, table_id):
-    with transaction.atomic():
-        table = get_object_or_404(PokerTable.objects.select_for_update(), pk=table_id)
-        profile, _ = Profile.objects.get_or_create(user=request.user)
-        if not table.seats.filter(user=request.user).exists():
-            try:
-                buy_in = int(request.POST.get("buy_in", table.min_buy_in))
-            except ValueError:
-                buy_in = table.min_buy_in
-            taken = set(table.seats.values_list("position", flat=True))
-            free = [p for p in range(table.max_seats) if p not in taken]
-
-            if buy_in < table.min_buy_in:
-                messages.error(request, f"Minimum buy-in is {table.min_buy_in}.")
-            elif buy_in > profile.balance:
-                messages.error(request, "Not enough balance.")
-            elif not free:
-                messages.error(request, "Table is full.")
-            else:
-                profile.balance -= buy_in
-                profile.save()
-                PokerSeat.objects.create(table=table, user=request.user,
-                                         position=free[0], stack=buy_in)
-                table.save()   # bumps updated_at so others refresh
-    return redirect("poker_table", table_id=table_id)
-
-
-@login_required(login_url=LOGIN)
-@require_POST
-def poker_leave(request, table_id):
-    with transaction.atomic():
-        table = get_object_or_404(PokerTable.objects.select_for_update(), pk=table_id)
-        seat = get_object_or_404(PokerSeat, table=table, user=request.user)
-        if table.hand_active and seat.in_hand:
-            messages.error(request, "Finish the current hand before leaving.")
-        else:
-            profile, _ = Profile.objects.get_or_create(user=request.user)
-            profile.balance += seat.stack
-            profile.save()
-            seat.delete()
-            table.save()
-    return redirect("poker_table", table_id=table_id)
-
-
-@login_required(login_url=LOGIN)
-@require_POST
-def poker_start(request, table_id):
-    with transaction.atomic():
-        table = get_object_or_404(PokerTable.objects.select_for_update(), pk=table_id)
-        get_object_or_404(PokerSeat, table=table, user=request.user)  # must be seated
-        if table.hand_active:
-            messages.error(request, "A hand is already running.")
-        else:
-            try:
-                poker.start_hand(table)
-            except poker.PokerError as e:
-                messages.error(request, str(e))
-    return redirect("poker_table", table_id=table_id)
-
-
-@login_required(login_url=LOGIN)
-@require_POST
-def poker_action(request, table_id):
-    with transaction.atomic():
-        table = get_object_or_404(PokerTable.objects.select_for_update(), pk=table_id)
-        seat = get_object_or_404(PokerSeat, table=table, user=request.user)
-        try:
-            amount = int(request.POST.get("amount") or 0)
-        except ValueError:
-            amount = 0
-        try:
-            poker.apply_action(table, seat, request.POST.get("action"), amount)
-        except poker.PokerError as e:
-            messages.error(request, str(e))
-    return redirect("poker_table", table_id=table_id)
-
-from .poker_views import *  # noqa: F401,F403
-=======
 
 # ---------------- Roulette ----------------
 from .roulette_logic import WHEEL_ORDER, RED, parse_bets, settle, spin as roulette_spin_number, color as roulette_color
@@ -655,4 +508,3 @@ def craps_roll(request):
             "point": request.session.get("craps_point"),
             "is_come_out": False,
         })
->>>>>>> origin/main

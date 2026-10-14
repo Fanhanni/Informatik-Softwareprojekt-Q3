@@ -1,23 +1,35 @@
 <!DOCTYPE html>
 <html>
-<head><title>{{ table.name }}</title></head>
+<head>
+  <meta charset="utf-8">
+  <title>{{ table.name }}</title>
+  <style>
+    body { margin:0; min-height:100vh; font-family:Georgia,serif; color:#f5d142; text-align:center;
+           background:radial-gradient(circle at center,#0b3d26,#05200f); }
+    a { color:#ffd700; }
+    table { margin:20px auto; border-collapse:collapse; }
+    th, td { border:1px solid #b8960c; padding:8px 14px; }
+    button, input { font-family:inherit; padding:6px 12px; margin:3px; border-radius:6px; }
+    button { background:#0b3d26; color:#ffd700; border:1px solid #ffd700; cursor:pointer; }
+    .msg { color:#fff; background:#7a1f1f; display:inline-block; padding:6px 14px; border-radius:6px; }
+  </style>
+</head>
 <body>
-  <a href="{% url 'poker_lobby' %}">&larr; Lobby</a>
+  <p><a href="{% url 'poker_lobby' %}">&larr; Lobby</a></p>
   <h1>{{ table.name }}</h1>
-  <p>Your balance: {{ balance }}</p>
 
-  {% for m in messages %}<p><strong>{{ m }}</strong></p>{% endfor %}
+  {% for m in messages %}<p><span class="msg">{{ m }}</span></p>{% endfor %}
 
   <p>Street: {{ table.street }} | Pot: {{ table.pot }} | Current bet: {{ table.current_bet }}</p>
   <p>Board: {% for c in table.community %}[{{ c }}] {% empty %}-{% endfor %}</p>
   {% if table.last_result %}<p><em>{{ table.last_result }}</em></p>{% endif %}
 
-  <table border="1" cellpadding="6">
+  <table>
     <tr><th>Seat</th><th>Player</th><th>Stack</th><th>Bet</th><th>Cards</th><th></th></tr>
     {% for s in seats %}
     <tr>
       <td>{{ s.position|add:1 }}</td>
-      <td>{{ s.user.username }}{% if s.position == table.dealer_position %} (D){% endif %}</td>
+      <td>{{ s.name }}{% if s.position == table.dealer_position %} (D){% endif %}</td>
       <td>{{ s.stack }}</td>
       <td>{{ s.bet }}</td>
       <td>{% for c in s.visible_cards %}[{{ c }}] {% endfor %}</td>

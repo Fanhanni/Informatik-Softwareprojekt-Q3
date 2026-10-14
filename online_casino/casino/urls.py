@@ -15,6 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from . import poker_views
 from django.urls import path
 from . import views
 
@@ -36,20 +37,19 @@ urlpatterns = [
     path('blackjack/split/', views.blackjack_split, name='blackjack_split'),
     path('blackjack/stand-hand/', views.blackjack_stand_hand, name='blackjack_stand_hand'),
     path('blackjack/advance/', views.blackjack_advance, name='blackjack_advance'),
-<<<<<<< HEAD
-    path('poker/', views.poker_lobby, name='poker_lobby'),
-    path('poker/<int:table_id>/', views.poker_table, name='poker_table'),
-    path('poker/<int:table_id>/state/', views.poker_state, name='poker_state'),
-    path('poker/<int:table_id>/join/', views.poker_join, name='poker_join'),
-    path('poker/<int:table_id>/leave/', views.poker_leave, name='poker_leave'),
-    path('poker/<int:table_id>/start/', views.poker_start, name='poker_start'),
-    path('poker/<int:table_id>/action/', views.poker_action, name='poker_action'),
-=======
-    
+    path('poker/', poker_views.poker_lobby, name='poker_lobby'),
+    path('poker/play/', poker_views.poker_play_bots, name='poker_play_bots'),
+    path('poker/<int:table_id>/quit/', poker_views.poker_quit, name='poker_quit'),
+    path('poker/<int:table_id>/', poker_views.poker_table, name='poker_table'),
+    path('poker/<int:table_id>/state/', poker_views.poker_state, name='poker_state'),
+    path('poker/<int:table_id>/join/', poker_views.poker_join, name='poker_join'),
+    path('poker/<int:table_id>/leave/', poker_views.poker_leave, name='poker_leave'),
+    path('poker/<int:table_id>/start/', poker_views.poker_start, name='poker_start'),
+    path('poker/<int:table_id>/action/', poker_views.poker_action, name='poker_action'),
+
     path('craps/', views.craps, name='craps'),
     path('craps/roll/', views.craps_roll, name='craps_roll'),
 
     path('baccarat/', views.baccarat, name='baccarat'),
     path('baccarat/deal/', views.baccarat_deal, name='baccarat_deal'),
->>>>>>> origin/main
 ]
