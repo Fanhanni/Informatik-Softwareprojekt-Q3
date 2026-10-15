@@ -20,11 +20,9 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('accounts/balance/', views.balance_api, name='balance'),
     
     path('', views.online_casino, name='online_casino'),
     path('blackjack/', views.blackjack, name='blackjack'),
-    path('poker/', views.poker, name='poker'),
     path('roulette/', views.roulette, name='roulette'),
 
     path('roulette/spin/', views.roulette_spin, name='roulette_spin'),
