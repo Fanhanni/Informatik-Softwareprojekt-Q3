@@ -4,10 +4,21 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import JsonResponse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_POST
 
 from .forms import SignUpForm
 from .models import Profile
-from .wallet import api_login_required, get_balance, get_profile, money_json
+from .wallet import (
+    REFILL_BELOW,
+    REFILL_TO,
+    RefillNotAllowed,
+    api_login_required,
+    get_balance,
+    get_profile,
+    money_json,
+    refill,
+)
 
 
 def home(request):
@@ -29,10 +40,30 @@ def account(request):
     })
 
 
+@ensure_csrf_cookie  # the refill button reads the CSRF cookie that this sets
 @api_login_required
 def balance_api(request):
     """Current balance as JSON, used by the balance badge on every page."""
-    return JsonResponse({'balance': money_json(get_balance(request.user))})
+    return JsonResponse({
+        'balance': money_json(get_balance(request.user)),
+        'refill_below': money_json(REFILL_BELOW),
+        'refill_to': money_json(REFILL_TO),
+    })
+
+
+@require_POST
+@api_login_required
+def refill_api(request):
+    """Top the balance up to REFILL_TO when it is below REFILL_BELOW."""
+    try:
+        balance = refill(request.user)
+    except RefillNotAllowed:
+        return JsonResponse({
+            'error': 'refill_not_allowed',
+            'message': f'You can only refill when your balance is below {REFILL_BELOW:,.0f}.',
+            'balance': money_json(get_balance(request.user)),
+        }, status=400)
+    return JsonResponse({'balance': money_json(balance)})
 
 
 def login_view(request):

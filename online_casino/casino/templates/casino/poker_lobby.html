@@ -15,14 +15,18 @@
   </style>
 </head>
 <body>
+  {% include "pages/_wallet_bar.html" %}
   <a class="home" href="{% url 'home' %}">&larr; Home</a>
   <h1>Poker</h1>
+
+  {% for m in messages %}<p style="color:#fff">{{ m }}</p>{% endfor %}
 
   {% for t in tables %}
     <p>You have a game running.</p>
     <p><a href="{% url 'poker_table' t.pk %}">Continue playing</a></p>
   {% empty %}
-    <p>Play Texas Hold'em against computer players.</p>
+    <p>Play Texas Hold'em against computer players.<br>
+       The buy-in (400 chips) is taken from your balance. When you end the game, your chips go back to your balance.</p>
     <form method="post" action="{% url 'poker_play_bots' %}">{% csrf_token %}
       <label>Opponents:
         <select name="bots">

@@ -17,9 +17,17 @@ CENT = Decimal("0.01")
 MIN_BET = 1
 MAX_BET = 100_000
 
+# Refill rule: a player whose balance is below REFILL_BELOW may top up to REFILL_TO.
+REFILL_BELOW = Decimal("100.00")
+REFILL_TO = Decimal("1000.00")
+
 
 class InsufficientFunds(Exception):
     """Raised when a bet is larger than the player's balance."""
+
+
+class RefillNotAllowed(Exception):
+    """Raised when the player asks for a refill but is not below REFILL_BELOW."""
 
 
 # ---------------------------------------------------------------------------
@@ -82,6 +90,21 @@ def credit(user, amount):
             balance=F("balance") + amount
         )
         profile.refresh_from_db(fields=["balance"])
+    return profile.balance
+
+
+def refill(user):
+    """Top the balance up to REFILL_TO, but only if it is below REFILL_BELOW.
+    The check and the update are ONE database statement, so a double click
+    cannot refill twice. Returns the new balance."""
+    profile = get_profile(user)
+    changed = Profile.objects.filter(
+        pk=profile.pk, balance__lt=REFILL_BELOW
+    ).update(balance=REFILL_TO)
+    if not changed:
+        raise RefillNotAllowed()
+
+    profile.refresh_from_db(fields=["balance"])
     return profile.balance
 
 
