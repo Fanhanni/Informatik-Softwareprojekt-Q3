@@ -1,0 +1,546 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Craps - Online Casino</title>
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+            background: radial-gradient(ellipse at center, #1a1a1a 0%, #000 100%);
+            color: white;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        h1 {
+            color: gold;
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+            letter-spacing: 2px;
+            margin: 0 0 1rem 0;
+        }
+        .instructions {
+            color: #aad;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            text-align: center;
+        }
+        .craps-table {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 420px;
+            background: radial-gradient(ellipse at center, #0d5c3d 0%, #073825 85%);
+            border: 12px solid #4a2c17;
+            border-radius: 50% / 45%;
+            box-shadow: inset 0 0 70px rgba(0,0,0,0.6), 0 0 30px rgba(0,0,0,0.8);
+            overflow: hidden;
+            touch-action: none;
+        }
+        .table-markings {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.2rem 3rem;
+            box-sizing: border-box;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .markings-row {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        .marking-box {
+            border: 1.5px solid rgba(255, 215, 0, 0.5);
+            border-radius: 6px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.7rem;
+            color: rgba(255, 215, 0, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .pass-line {
+            text-align: center;
+            border-top: 2px solid rgba(255, 215, 0, 0.5);
+            border-bottom: 2px solid rgba(255, 215, 0, 0.5);
+            padding: 0.4rem 0;
+            font-size: 0.85rem;
+            color: rgba(255, 215, 0, 0.8);
+            letter-spacing: 3px;
+        }
+        .point-numbers {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+        .point-box {
+            width: 2.4rem;
+            height: 2.4rem;
+            border: 1.5px solid rgba(255, 215, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: rgba(255, 215, 0, 0.6);
+        }
+        .point-box.active-point {
+            background: gold;
+            color: #111;
+            font-weight: bold;
+            box-shadow: 0 0 14px gold;
+        }
+        .dice-stage {
+            position: absolute;
+            inset: 0;
+            perspective: 700px;
+            z-index: 10;
+        }
+        .die {
+            position: absolute;
+            width: 3.6rem;
+            height: 3.6rem;
+            left: 50%;
+            top: 50%;
+            transform-style: preserve-3d;
+            z-index: 20;
+            cursor: grab;
+        }
+        .die.dragging {
+            cursor: grabbing;
+            z-index: 30;
+        }
+        .face {
+            position: absolute;
+            width: 3.6rem;
+            height: 3.6rem;
+            background: linear-gradient(145deg, #ffffff, #d8d8d8);
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 0.35rem;
+            backface-visibility: hidden;
+        }
+        .face-front  { transform: rotateY(0deg)    translateZ(1.8rem); }
+        .face-back   { transform: rotateY(180deg)  translateZ(1.8rem); }
+        .face-right  { transform: rotateY(90deg)   translateZ(1.8rem); }
+        .face-left   { transform: rotateY(-90deg)  translateZ(1.8rem); }
+        .face-top    { transform: rotateX(90deg)   translateZ(1.8rem); }
+        .face-bottom { transform: rotateX(-90deg)  translateZ(1.8rem); }
+
+        .pip {
+            width: 0.55rem;
+            height: 0.55rem;
+            background: #222;
+            border-radius: 50%;
+            margin: auto;
+            visibility: hidden;
+        }
+        .point-banner {
+            text-align: center;
+            font-size: 1rem;
+            color: #aad;
+            margin: 0.8rem 0 0.3rem 0;
+            min-height: 1.4rem;
+        }
+        .total-display {
+            text-align: center;
+            font-size: 1.4rem;
+            margin: 0.3rem 0;
+            min-height: 2rem;
+        }
+        #result-message {
+            text-align: center;
+            font-size: 1.2rem;
+            color: gold;
+            text-shadow: 0 0 8px rgba(255,215,0,0.4);
+            min-height: 1.8rem;
+            margin: 0.5rem 0;
+        }
+        @keyframes result-pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        #result-message.show {
+            animation: result-pop 0.4s ease-out;
+        }
+        .controls {
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+        input#bet-input {
+            width: 4rem;
+            padding: 0.4rem;
+            border-radius: 6px;
+            border: none;
+            text-align: center;
+            font-size: 1rem;
+        }
+        .home-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.2rem;
+            color: gold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    {% include "pages/_wallet_bar.html" %}
+    <h1>🎲 Craps Table 🎲</h1>
+    <p class="instructions">Drag a die toward the back wall and release to throw</p>
+
+    <div class="craps-table" id="craps-table">
+        <div class="table-markings">
+            <div class="markings-row">
+                <div class="marking-box">Don't Pass</div>
+                <div class="marking-box">Field</div>
+                <div class="marking-box">Come</div>
+            </div>
+
+            <div class="point-numbers">
+                <div class="point-box" data-num="4">4</div>
+                <div class="point-box" data-num="5">5</div>
+                <div class="point-box" data-num="6">6</div>
+                <div class="point-box" data-num="8">8</div>
+                <div class="point-box" data-num="9">9</div>
+                <div class="point-box" data-num="10">10</div>
+            </div>
+
+            <div class="pass-line">PASS LINE</div>
+        </div>
+
+        <div class="dice-stage">
+            <div class="die" id="die-1" data-rest-x="-40">
+                <div class="face face-front"></div>
+                <div class="face face-back"></div>
+                <div class="face face-right"></div>
+                <div class="face face-left"></div>
+                <div class="face face-top"></div>
+                <div class="face face-bottom"></div>
+            </div>
+            <div class="die" id="die-2" data-rest-x="40">
+                <div class="face face-front"></div>
+                <div class="face face-back"></div>
+                <div class="face face-right"></div>
+                <div class="face face-left"></div>
+                <div class="face face-top"></div>
+                <div class="face face-bottom"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="point-banner" id="point-banner"></div>
+    <div class="total-display" id="total-display"></div>
+    <p id="result-message"></p>
+
+    <div class="controls">
+        Bet: <input type="number" id="bet-input" value="10" min="1">
+    </div>
+
+    <a href="/" class="home-link">← Home</a>
+
+    <script>
+        const csrfToken = "{{ csrf_token }}";
+
+        const PIP_LAYOUTS = {
+            1: [4],
+            2: [0, 8],
+            3: [0, 4, 8],
+            4: [0, 2, 6, 8],
+            5: [0, 2, 4, 6, 8],
+            6: [0, 2, 3, 5, 6, 8],
+        };
+
+        const FACE_ROTATIONS = {
+            1: { x: 0,   y: 0   },
+            6: { x: 0,   y: 180 },
+            3: { x: 0,   y: -90 },
+            4: { x: 0,   y: 90  },
+            2: { x: -90, y: 0   },
+            5: { x: 90,  y: 0   },
+        };
+
+        function buildFacePips(dieEl) {
+            const faceValues = {
+                'face-front': 1, 'face-back': 6,
+                'face-right': 3, 'face-left': 4,
+                'face-top': 2, 'face-bottom': 5,
+            };
+            Object.entries(faceValues).forEach(([className, value]) => {
+                const faceEl = dieEl.querySelector(`.${className}`);
+                faceEl.innerHTML = '';
+                for (let i = 0; i < 9; i++) {
+                    const pip = document.createElement('div');
+                    pip.className = 'pip';
+                    if (PIP_LAYOUTS[value].includes(i)) {
+                        pip.style.visibility = 'visible';
+                    }
+                    faceEl.appendChild(pip);
+                }
+            });
+        }
+
+        function showResultMessage(text) {
+            const msgEl = document.getElementById('result-message');
+            msgEl.textContent = text;
+            msgEl.classList.remove('show');
+            void msgEl.offsetWidth;
+            msgEl.classList.add('show');
+        }
+
+        function updatePointBoxes(point) {
+            document.querySelectorAll('.point-box').forEach(box => {
+                box.classList.toggle('active-point', point && parseInt(box.dataset.num, 10) === point);
+            });
+        }
+
+        /**
+         * Runs the post-launch physics: gravity, floor bounce, wall bounce,
+         * spin damping. Starts from a given position/velocity (supplied by
+         * the drag-release) rather than a fixed launch, so the throw feels
+         * driven by the user's actual gesture.
+         */
+        function physicsThrow(dieEl, startX, startY, initialVx, initialVy, finalValue, onSettle) {
+            let x = startX;
+            let y = startY;
+            let vx = initialVx;
+            let vy = initialVy;
+            const gravity = 1.1;
+            const restitution = 0.45;
+            const wallRestitution = 0.5;
+            const floor = 0;
+            const maxX = 380;
+            const minX = -380;
+
+            let rotX = Math.random() * 360;
+            let rotY = Math.random() * 360;
+            let rotZ = Math.random() * 360;
+            let angVelX = (8 + Math.random() * 10 + Math.abs(initialVy) * 1.5) * (Math.random() < 0.5 ? -1 : 1);
+            let angVelY = (8 + Math.random() * 10 + Math.abs(initialVx) * 1.5) * (Math.random() < 0.5 ? -1 : 1);
+            let angVelZ = (6 + Math.random() * 6) * (Math.random() < 0.5 ? -1 : 1);
+            const angularDamping = 0.96;
+
+            let bounceCount = 0;
+            const maxBounces = 5;
+            let settled = false;
+
+            function frame() {
+                vy += gravity;
+                x += vx;
+                y += vy;
+
+                if (x > maxX) {
+                    x = maxX;
+                    vx = -vx * wallRestitution;
+                } else if (x < minX) {
+                    x = minX;
+                    vx = -vx * wallRestitution;
+                }
+
+                if (y >= floor) {
+                    y = floor;
+                    bounceCount++;
+                    if (bounceCount >= maxBounces || Math.abs(vy) < 2) {
+                        vy = 0;
+                        vx *= 0.5;
+                        settled = true;
+                    } else {
+                        vy = -vy * restitution;
+                        vx *= 0.7;
+                    }
+                } else if (y < -200) {
+                    // Safety clamp: don't let a very hard drag fling it off-screen forever.
+                    y = -200;
+                    vy = Math.abs(vy) * 0.3;
+                }
+
+                rotX += angVelX;
+                rotY += angVelY;
+                rotZ += angVelZ;
+                angVelX *= angularDamping;
+                angVelY *= angularDamping;
+                angVelZ *= angularDamping;
+
+                dieEl.style.transform =
+                    `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) ` +
+                    `rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`;
+
+                if (settled && Math.abs(vx) < 0.3) {
+                    const face = FACE_ROTATIONS[finalValue];
+                    const restTiltZ = rotZ % 360;
+                    dieEl.style.transform =
+                        `translate(calc(-50% + ${x}px), -50%) ` +
+                        `rotateZ(${restTiltZ}deg) rotateX(${face.x}deg) rotateY(${face.y}deg)`;
+                    onSettle(dieEl);
+                    return;
+                }
+
+                requestAnimationFrame(frame);
+            }
+
+            requestAnimationFrame(frame);
+        }
+
+        let rollInFlight = false;
+        let rollResultData = null;
+        let settledCount = 0;
+
+        function handleSettle() {
+            settledCount++;
+            if (settledCount === 2) {
+                const bet = rollResultData.bet;
+                document.getElementById('total-display').textContent = `Total: ${rollResultData.total}`;
+
+                const messages = {
+                    "natural_win": `🎉 Natural! You won ${rollResultData.payout}!`,
+                    "craps_out": `💥 Craps! Lost ${bet}.`,
+                    "point_set": `Point is ${rollResultData.total}. Roll again!`,
+                    "point_hit": `🎉 Point hit! You won ${rollResultData.payout}!`,
+                    "seven_out": `💥 Seven out. Lost ${bet}.`,
+                    "continue": `No decision — roll again.`,
+                };
+                showResultMessage(messages[rollResultData.result] || '');
+                updatePointBoxes(rollResultData.point);
+                Wallet.set(rollResultData.balance);
+                rollInFlight = false;
+            }
+        }
+
+        // Puts both dice back at their resting spots (used when a throw is refused).
+        function resetDice(...dice) {
+            dice.forEach(el => {
+                el.style.transform = `translate(calc(-50% + ${parseFloat(el.dataset.restX)}px), -50%)`;
+            });
+        }
+
+        async function triggerRoll(die1El, die2El, vx1, vy1, vx2, vy2) {
+            if (rollInFlight) return;
+            rollInFlight = true;
+            settledCount = 0;
+
+            const bet = parseInt(document.getElementById('bet-input').value, 10) || 10;
+
+            const res = await fetch('/casino/craps/roll/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                body: JSON.stringify({ bet }),
+            });
+            rollResultData = await Wallet.readJson(res);
+            const errorMessage = Wallet.errorMessage(res, rollResultData);
+            if (errorMessage) {
+                showResultMessage(errorMessage);
+                resetDice(die1El, die2El);
+                rollInFlight = false;
+                return;
+            }
+
+            physicsThrow(die1El, parseFloat(die1El.dataset.restX), 0, vx1, vy1, rollResultData.die1, handleSettle);
+            physicsThrow(die2El, parseFloat(die2El.dataset.restX), 0, vx2, vy2, rollResultData.die2, handleSettle);
+        }
+
+        /**
+         * Makes a die draggable. On release, converts the drag gesture into
+         * launch velocity: pulling back then releasing toward the far wall
+         * (upward, negative Y) throws it — speed/distance of the drag determines
+         * how hard the throw is. Both dice always launch together (same roll),
+         * using the dragged die's gesture to drive both.
+         */
+        function makeDraggable(dieEl, otherDieEl) {
+            let dragging = false;
+            let startPointerX = 0;
+            let startPointerY = 0;
+            let lastPointerX = 0;
+            let lastPointerY = 0;
+            let lastMoveTime = 0;
+            let velocityX = 0;
+            let velocityY = 0;
+
+            function onPointerDown(e) {
+                if (rollInFlight) return;
+                dragging = true;
+                dieEl.classList.add('dragging');
+                const point = e.touches ? e.touches[0] : e;
+                startPointerX = point.clientX;
+                startPointerY = point.clientY;
+                lastPointerX = point.clientX;
+                lastPointerY = point.clientY;
+                lastMoveTime = performance.now();
+                velocityX = 0;
+                velocityY = 0;
+                e.preventDefault();
+            }
+
+            function onPointerMove(e) {
+                if (!dragging) return;
+                const point = e.touches ? e.touches[0] : e;
+                const now = performance.now();
+                const dt = Math.max(now - lastMoveTime, 1);
+
+                const dx = point.clientX - lastPointerX;
+                const dy = point.clientY - lastPointerY;
+                velocityX = dx / dt * 16; // normalize to roughly px/frame at 60fps
+                velocityY = dy / dt * 16;
+
+                const dragOffsetX = point.clientX - startPointerX;
+                const dragOffsetY = point.clientY - startPointerY;
+                const restX = parseFloat(dieEl.dataset.restX);
+
+                // Visually follow the drag while held (clamped so it can't leave the table).
+                const previewX = Math.max(-380, Math.min(380, restX + dragOffsetX));
+                const previewY = Math.max(-200, Math.min(100, dragOffsetY));
+                dieEl.style.transform = `translate(calc(-50% + ${previewX}px), calc(-50% + ${previewY}px)) rotateX(10deg)`;
+
+                lastPointerX = point.clientX;
+                lastPointerY = point.clientY;
+                lastMoveTime = now;
+                e.preventDefault();
+            }
+
+            function onPointerUp(e) {
+                if (!dragging) return;
+                dragging = false;
+                dieEl.classList.remove('dragging');
+
+                // A real throw: dragging UP and releasing launches it toward the
+                // back wall. Only trigger if there was meaningful backward motion.
+                const launchVy = velocityY < -1 ? velocityY * 3 : -(14 + Math.random() * 5);
+                const launchVx = velocityX * 3;
+
+                const otherLaunchVx = launchVx * 0.6 + (Math.random() - 0.5) * 4;
+                const otherLaunchVy = launchVy + (Math.random() - 0.5) * 4;
+
+                triggerRoll(dieEl, otherDieEl, launchVx, launchVy, otherLaunchVx, otherLaunchVy);
+            }
+
+            dieEl.addEventListener('mousedown', onPointerDown);
+            document.addEventListener('mousemove', onPointerMove);
+            document.addEventListener('mouseup', onPointerUp);
+
+            dieEl.addEventListener('touchstart', onPointerDown, { passive: false });
+            document.addEventListener('touchmove', onPointerMove, { passive: false });
+            document.addEventListener('touchend', onPointerUp);
+        }
+
+        const die1El = document.getElementById('die-1');
+        const die2El = document.getElementById('die-2');
+
+        buildFacePips(die1El);
+        buildFacePips(die2El);
+
+        makeDraggable(die1El, die2El);
+        makeDraggable(die2El, die1El);
+    </script>
+</body>
+</html>
