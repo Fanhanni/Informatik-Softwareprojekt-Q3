@@ -13,6 +13,12 @@ Inspo for profile database: https://reintech.io/blog/implementing-profiles-in-dj
 
 Links for info pages:  
 Slot machines: https://www.cachecreek.com/how-to-play-slots   
+Poker: https://upswingpoker.com/poker-rules/ 
+Blackjack: https://www.spielbanken-bayern.de/spielinfos/spielregeln/black-jack  
+Craps: https://www.potawatomi.com/blog/how-play-craps-in-depth-guide-dice-game  
+Roulette: https://www.riverwind.com/blog/how-is-roulette-played-a-quick-guide-for-beginners/   
+Baccarat: https://www.venetianlasvegas.com/resort/casino/table-games/how-to-play-baccarat.html 
+
 # Admin
 
 For auto creation of admin to work you must migrate To create an admin, run the following in the terminal:
@@ -52,3 +58,6 @@ from django.contrib.auth.models import User
 from pages.models import Profile  
 for user in User.objects.all():  
 ...     Profile.objects.get_or_create(user=user) --> note the last line is supposed to be indented because it is in a for loop
+
+# For Poker directing to "Game coming soon"
+Check urls.py and delete any line that directs to poker.html instead of poker_lobby.html ot poker_table.html
