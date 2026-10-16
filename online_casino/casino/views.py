@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -28,6 +29,7 @@ from .blackjack_logic import (
 )
 from .craps_logic import roll_dice, resolve_come_out, resolve_point_roll
 from .baccarat_logic import play_round, settle_bet
+from . import plinko_logic
 from .roulette_logic import (
     WHEEL_ORDER, RED, parse_bets, settle,
     spin as roulette_spin_number, color as roulette_color,
@@ -519,5 +521,59 @@ def baccarat_deal(request):
         "bet": bet_amount,
         "payout": money_json(payout),
         "net": money_json(to_money(payout) - bet_amount),
+        "balance": money_json(balance),
+    })
+
+# ---------------------------------------------------------------------------
+# Plinko
+#
+# Money flow: every ball takes its bet and pays out its win in one transaction.
+# The server picks the path; the page only plays it back.
+# ---------------------------------------------------------------------------
+
+@login_required(login_url=LOGIN_URL)
+def plinko(request):
+    return render(request, 'casino/plinko.html', {
+        "min_rows": plinko_logic.MIN_ROWS,
+        "max_rows": plinko_logic.MAX_ROWS,
+        "payouts": {str(rows): table for rows, table in plinko_logic.PAYOUTS.items()},
+    })
+
+
+@require_POST
+@api_login_required
+def plinko_drop(request):
+    body = read_json(request)
+
+    rows = plinko_logic.parse_rows(body.get("rows"))
+    if rows is None:
+        return JsonResponse({
+            "error": "bad_rows",
+            "message": f"Rows must be a whole number from {plinko_logic.MIN_ROWS} "
+                       f"to {plinko_logic.MAX_ROWS}.",
+        }, status=400)
+
+    bet_amount = parse_bet(body.get("bet"))
+    if bet_amount is None:
+        return bad_bet_response()
+
+    try:
+        with transaction.atomic():
+            debit(request.user, bet_amount)
+            path = plinko_logic.drop_path(rows)
+            slot = sum(path)
+            multiplier = plinko_logic.multiplier(rows, slot)
+            payout = to_money(Decimal(bet_amount) * Decimal(str(multiplier)))
+            balance = credit(request.user, payout)
+    except InsufficientFunds:
+        return insufficient_funds_response(request.user)
+
+    return JsonResponse({
+        "rows": rows,
+        "path": path,
+        "slot": slot,
+        "multiplier": multiplier,
+        "bet": bet_amount,
+        "payout": money_json(payout),
         "balance": money_json(balance),
     })

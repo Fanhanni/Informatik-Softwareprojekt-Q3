@@ -56,6 +56,10 @@ urlpatterns = [
     path('poker/<int:table_id>/start/', poker_views.poker_start, name='poker_start'),
     path('poker/<int:table_id>/action/', poker_views.poker_action, name='poker_action'),
 
+    # Plinko
+    path('plinko/', views.plinko, name='plinko'),
+    path('plinko/drop/', views.plinko_drop, name='plinko_drop'),
+
     # Baccarat
     path('baccarat/', views.baccarat, name='baccarat'),
     path('baccarat/deal/', views.baccarat_deal, name='baccarat_deal'),
