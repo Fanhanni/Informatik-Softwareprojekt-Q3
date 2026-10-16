@@ -1,9 +1,12 @@
+{% load static %}
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ table.name }}</title>
+  <link rel="stylesheet" href="{% static 'pages/style.css' %}">
+  <script src="{% static 'pages/theme.js' %}"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin:0; min-height:100vh; font-family:Georgia,serif; color:#f5d142; text-align:center;
@@ -123,27 +126,27 @@
   <div class="controls">
     {% if not table.hand_active %}
       <form method="post" action="{% url 'poker_start' table.pk %}">{% csrf_token %}
-        <button>Deal new hand</button>
+        <button class="poker-button">Deal new hand</button>
       </form>
     {% endif %}
 
     {% if my_turn %}
       <form method="post" action="{% url 'poker_action' table.pk %}">{% csrf_token %}
-        <button class="fold" name="action" value="fold">Fold</button>
+        <button class="poker-button fold" name="action" value="fold">Fold</button>
         {% if to_call == 0 %}
-          <button name="action" value="check">Check</button>
+          <button class="poker-button" name="action" value="check">Check</button>
         {% else %}
-          <button name="action" value="call">Call {{ to_call }}</button>
+          <button class="poker-button" name="action" value="call">Call {{ to_call }}</button>
         {% endif %}
         <input type="number" name="amount" value="{{ min_raise }}" min="{{ min_raise }}">
-        <button name="action" value="raise">Raise to</button>
+        <button class="poker-button" name="action" value="raise">Raise to</button>
       </form>
     {% elif table.hand_active %}
       <p class="hint">Waiting for the other players&hellip;</p>
     {% endif %}
 
     <form method="post" action="{% url 'poker_quit' table.pk %}">{% csrf_token %}
-      <button>End game</button>
+      <button class="poker-button">End game</button>
     </form>
   </div>
 

@@ -274,3 +274,37 @@ body.felt-red {
 body.felt-blue {
     background: radial-gradient(circle at top, #0b1a4d 0%, #060b20 100%);
 }
+
+body.felt-red .table-felt,
+body.felt-red .felt {
+    background: radial-gradient(ellipse at center, #8f2929 0%, #5c1515 55%, #360b0b 100%);
+}
+
+body.felt-blue .table-felt,
+body.felt-blue .felt {
+    background: radial-gradient(ellipse at center, #285b9b 0%, #173b70 55%, #0b2148 100%);
+}
+
+body.felt-red .poker-button {
+    background: #771f1f;
+    color: white;
+    border-color: #e78a8a;
+}
+
+body.felt-blue .poker-button {
+    background: #173b70;
+    color: white;
+    border-color: #89b9f0;
+}
+
+body.felt-red .poker-select {
+    background: #360b0b;
+    color: white;
+    border-color: #e78a8a;
+}
+
+body.felt-blue .poker-select {
+    background: #0b2148;
+    color: white;
+    border-color: #89b9f0;
+}

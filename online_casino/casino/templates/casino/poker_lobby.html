@@ -1,8 +1,11 @@
+{% load static %}
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <title>Poker</title>
+  <link rel="stylesheet" href="{% static 'pages/style.css' %}">
+  <script src="{% static 'pages/theme.js' %}"></script>
   <style>
     body { margin:0; min-height:100vh; font-family:Georgia,serif; color:#f5d142;
            background:radial-gradient(circle at center,#0b3d26,#05200f); text-align:center; }
@@ -29,7 +32,7 @@
        The buy-in (400 chips) is taken from your balance. When you end the game, your chips go back to your balance.</p>
     <form method="post" action="{% url 'poker_play_bots' %}">{% csrf_token %}
       <label>Opponents:
-        <select name="bots">
+        <select class="poker-select" name="bots">
           <option value="1">1</option>
           <option value="2">2</option>
           <option value="3" selected>3</option>
@@ -37,7 +40,7 @@
           <option value="5">5</option>
         </select>
       </label>
-      <button>Start game</button>
+      <button class="poker-button">Start game</button>
     </form>
   {% endfor %}
 </body>
