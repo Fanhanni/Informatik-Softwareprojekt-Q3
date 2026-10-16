@@ -40,11 +40,13 @@ def dealer_should_hit(dealer_hand):
     return hand_value(dealer_hand) < 17
 
 
-def resolve_round(player_hand, dealer_hand, bet_amount):
+def resolve_round(player_hand, dealer_hand, bet_amount, allow_blackjack=True):
+    # allow_blackjack=False is used for split hands: a two-card 21 after a
+    # split counts as a normal 21 and does not pay 3:2.
     player_total = hand_value(player_hand)
     dealer_total = hand_value(dealer_hand)
 
-    player_bj = is_blackjack(player_hand)
+    player_bj = allow_blackjack and is_blackjack(player_hand)
     dealer_bj = is_blackjack(dealer_hand)
 
     if player_total > 21:
@@ -54,7 +56,7 @@ def resolve_round(player_hand, dealer_hand, bet_amount):
     if player_bj and dealer_bj:
         return "push", bet_amount
     if player_bj:
-        return "blackjack", int(bet_amount * 2.5)
+        return "blackjack", bet_amount * 2.5
     if dealer_bj:
         return "dealer_blackjack", 0
     if player_total > dealer_total:

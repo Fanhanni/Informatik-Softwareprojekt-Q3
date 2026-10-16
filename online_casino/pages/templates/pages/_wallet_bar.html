@@ -1,0 +1,146 @@
+<div id="wallet-bar" class="wallet-bar" title="Your balance" hidden>
+    <span class="wallet-coin">🪙</span>
+    <span id="wallet-amount">0.00</span>
+    <button id="wallet-refill" class="wallet-refill" type="button" hidden>Refill</button>
+</div>
+
+<style>
+    .wallet-bar {
+        position: fixed;
+        top: 12px;
+        left: 14px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.7);
+        border: 2px solid gold;
+        color: #fff;
+        font-family: 'Georgia', serif;
+        font-size: 1rem;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    .wallet-bar[hidden] { display: none; }
+    .wallet-refill {
+        font: inherit;
+        font-size: 0.85rem;
+        padding: 0.15rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid gold;
+        background: gold;
+        color: #1a1209;
+        cursor: pointer;
+    }
+    .wallet-refill:hover:not(:disabled) { background: #ffe14d; }
+    .wallet-refill:disabled { opacity: 0.5; cursor: wait; }
+    .wallet-refill[hidden] { display: none; }
+    @keyframes wallet-gain {
+        0%   { box-shadow: 0 0 0 0 rgba(80, 255, 120, 0.9); }
+        100% { box-shadow: 0 0 0 18px rgba(80, 255, 120, 0); }
+    }
+    .wallet-bar.gain { animation: wallet-gain 0.9s ease-out; }
+</style>
+
+<script>
+    // Shared helper for all games. Usage:
+    //   Wallet.set(data.balance)          show a new balance
+    //   Wallet.refresh()                  ask the server for the real balance
+    //   Wallet.readJson(res)              res.json() that never throws
+    //   Wallet.errorMessage(res, data)    text for a failed request, or null if ok
+    window.Wallet = (function () {
+        const bar = document.getElementById('wallet-bar');
+        const amountEl = document.getElementById('wallet-amount');
+        const refillBtn = document.getElementById('wallet-refill');
+        let current = null;
+        let refillBelow = null; // set by refresh(); the server decides who may refill
+
+        function cookie(name) {
+            const hit = document.cookie.split('; ').find(c => c.startsWith(name + '='));
+            return hit ? decodeURIComponent(hit.split('=')[1]) : '';
+        }
+
+        function updateRefill(value) {
+            refillBtn.hidden = !(refillBelow !== null && value < refillBelow);
+        }
+
+        function format(value) {
+            return value.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+        }
+
+        function set(amount) {
+            if (amount === undefined || amount === null || isNaN(Number(amount))) return;
+            const value = Number(amount);
+            bar.hidden = false;
+            amountEl.textContent = format(value);
+            if (current !== null && value !== current) {
+                bar.classList.remove('gain');
+                void bar.offsetWidth;
+                if (value > current) bar.classList.add('gain');
+            }
+            current = value;
+            updateRefill(value);
+        }
+
+        async function refresh() {
+            try {
+                const res = await fetch('/accounts/balance/');
+                if (!res.ok) {
+                    bar.hidden = true; // not logged in
+                    return;
+                }
+                const data = await res.json();
+                if (data.refill_below !== undefined) refillBelow = Number(data.refill_below);
+                if (data.refill_to !== undefined) {
+                    refillBtn.title = 'Top up to ' + format(Number(data.refill_to));
+                }
+                set(data.balance);
+            } catch (err) {
+                // Network hiccup: keep showing whatever we had.
+            }
+        }
+
+        async function readJson(res) {
+            try {
+                return await res.json();
+            } catch (err) {
+                return {};
+            }
+        }
+
+        function errorMessage(res, data) {
+            if (res.ok) return null;
+            if (res.status === 401) return 'Please log in to play.';
+            if (data && data.balance !== undefined) set(data.balance);
+            return (data && data.message) || 'Something went wrong. Please try again.';
+        }
+
+        refillBtn.addEventListener('click', async () => {
+            refillBtn.disabled = true;
+            try {
+                const res = await fetch('/accounts/refill/', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': cookie('csrftoken') },
+                });
+                const data = await readJson(res);
+                if (!res.ok) {
+                    alert(errorMessage(res, data));
+                } else {
+                    set(data.balance);
+                }
+            } catch (err) {
+                alert('Could not refill. Please try again.');
+            } finally {
+                refillBtn.disabled = false;
+            }
+        });
+
+        refresh();
+        return { set, refresh, readJson, errorMessage };
+    })();
+</script>

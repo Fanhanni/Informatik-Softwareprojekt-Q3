@@ -336,3 +336,175 @@ def roulette_spin(request):
         return JsonResponse({"error": "Invalid bets"}, status=400)
     number = roulette_spin_number()
     return JsonResponse({"number": number, "color": roulette_color(number), **settle(bets, number)})
+
+
+# ---------------- Baccarat and Craps (restored) ----------------
+
+
+
+def baccarat(request):
+    return render(request, 'casino/baccarat.html')
+
+
+def baccarat(request):
+    return render(request, 'casino/baccarat.html')
+
+
+@require_POST
+def baccarat_deal(request):
+    try:
+        body = json.loads(request.body)
+        bet_amount = int(body.get("bet", 10))
+        bet_type = body.get("bet_on", "player")
+    except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
+        bet_amount, bet_type = 10, "player"
+
+    if bet_type not in ("player", "banker", "tie"):
+        bet_type = "player"
+    if bet_amount < 1:
+        bet_amount = 1
+
+    round_data = play_round()
+    payout = settle_bet(bet_type, bet_amount, round_data["winner"])
+
+    return JsonResponse({
+        **round_data,
+        "bet_on": bet_type,
+        "bet": bet_amount,
+        "payout": payout,
+        "net": round(payout - bet_amount, 2),
+    })
+
+
+def craps(request):
+    return render(request, 'casino/craps.html')
+
+
+def craps(request):
+    return render(request, 'casino/craps.html')
+
+
+@require_POST
+def craps_roll(request):
+    """
+    Handles both the come-out roll (no point set yet) and point rolls
+    (point already set in session), based on current session state.
+    """
+    try:
+        bet_amount = int(json.loads(request.body).get("bet", 10))
+    except (ValueError, json.JSONDecodeError):
+        bet_amount = 10
+
+    point = request.session.get("craps_point")
+
+    die1, die2, total = roll_dice()
+
+    if point is None:
+        # Come-out roll.
+        status, result, payout = resolve_come_out(total, bet_amount)
+        if status == "point_set":
+            request.session["craps_point"] = total
+            request.session["craps_bet"] = bet_amount
+        else:
+            request.session["craps_point"] = None
+            request.session["craps_bet"] = None
+
+        return JsonResponse({
+            "die1": die1,
+            "die2": die2,
+            "total": total,
+            "status": status,
+            "result": result,
+            "payout": payout,
+            "point": request.session.get("craps_point"),
+            "is_come_out": True,
+        })
+
+    else:
+        # Point roll.
+        bet_amount = request.session.get("craps_bet", bet_amount)
+        status, result, payout = resolve_point_roll(total, point, bet_amount)
+
+        if status in ("win", "lose"):
+            request.session["craps_point"] = None
+            request.session["craps_bet"] = None
+
+        return JsonResponse({
+            "die1": die1,
+            "die2": die2,
+            "total": total,
+            "status": status,
+            "result": result,
+            "payout": payout,
+            "point": request.session.get("craps_point"),
+            "is_come_out": False,
+        })
+
+
+def baccarat(request):
+    return render(request, 'casino/baccarat.html')
+
+
+def craps(request):
+    return render(request, 'casino/craps.html')
+
+
+def craps(request):
+    return render(request, 'casino/craps.html')
+
+
+@require_POST
+def craps_roll(request):
+    """
+    Handles both the come-out roll (no point set yet) and point rolls
+    (point already set in session), based on current session state.
+    """
+    try:
+        bet_amount = int(json.loads(request.body).get("bet", 10))
+    except (ValueError, json.JSONDecodeError):
+        bet_amount = 10
+
+    point = request.session.get("craps_point")
+
+    die1, die2, total = roll_dice()
+
+    if point is None:
+        # Come-out roll.
+        status, result, payout = resolve_come_out(total, bet_amount)
+        if status == "point_set":
+            request.session["craps_point"] = total
+            request.session["craps_bet"] = bet_amount
+        else:
+            request.session["craps_point"] = None
+            request.session["craps_bet"] = None
+
+        return JsonResponse({
+            "die1": die1,
+            "die2": die2,
+            "total": total,
+            "status": status,
+            "result": result,
+            "payout": payout,
+            "point": request.session.get("craps_point"),
+            "is_come_out": True,
+        })
+
+    else:
+        # Point roll.
+        bet_amount = request.session.get("craps_bet", bet_amount)
+        status, result, payout = resolve_point_roll(total, point, bet_amount)
+
+        if status in ("win", "lose"):
+            request.session["craps_point"] = None
+            request.session["craps_bet"] = None
+
+        return JsonResponse({
+            "die1": die1,
+            "die2": die2,
+            "total": total,
+            "status": status,
+            "result": result,
+            "payout": payout,
+            "point": request.session.get("craps_point"),
+            "is_come_out": False,
+        })
