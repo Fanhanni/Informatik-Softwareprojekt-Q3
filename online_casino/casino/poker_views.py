@@ -5,6 +5,8 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from pages.wallet import InsufficientFunds, credit, debit
+
 from .models import PokerTable, PokerSeat
 from . import poker_logic as engine
 
@@ -62,8 +64,15 @@ def poker_play_bots(request):
     with transaction.atomic():
         table = PokerTable.objects.filter(owner=request.user).first()
         if table is None:
-            table = PokerTable.objects.create(
-                name=f"{request.user.username}'s table", owner=request.user)
+            table = PokerTable(name=f"{request.user.username}'s table", owner=request.user)
+            # The buy-in comes out of the player's wallet; the bots' chips are free.
+            try:
+                debit(request.user, table.min_buy_in)
+            except InsufficientFunds:
+                messages.error(request, f"You need a balance of at least {table.min_buy_in} "
+                                        "to buy in. Use the Refill button if you are low.")
+                return redirect("poker_lobby")
+            table.save()
             PokerSeat.objects.create(table=table, user=request.user,
                                      position=0, stack=table.min_buy_in)
             for i in range(n_bots):
@@ -75,8 +84,15 @@ def poker_play_bots(request):
 @login_required(login_url=LOGIN)
 @require_POST
 def poker_quit(request, table_id):
-    """Delete the user's private table (seats go with it)."""
-    _my_table(request, table_id).delete()
+    """Cash out the player's chips into the wallet, then delete the table.
+    Chips already put into a running hand (the pot) are forfeited."""
+    with transaction.atomic():
+        table = _my_table(request, table_id, lock=True)
+        seat = table.seats.filter(user=request.user).first()
+        if seat and seat.stack > 0:
+            credit(request.user, seat.stack)
+            messages.success(request, f"You cashed out {seat.stack} chips.")
+        table.delete()
     return redirect("poker_lobby")
 
 
@@ -103,9 +119,20 @@ def poker_start(request, table_id):
             messages.error(request, "A hand is already running.")
         else:
             try:
-                table.seats.filter(stack=0).update(stack=table.min_buy_in)   # free refill
+                # A player with no chips left buys back in from the wallet.
+                me = table.seats.filter(user=request.user).first()
+                if me and me.stack == 0:
+                    debit(request.user, table.min_buy_in)
+                    me.stack = table.min_buy_in
+                    me.save()
+                # Bots that went broke simply get new chips (free).
+                table.seats.filter(user__isnull=True, stack=0).update(stack=table.min_buy_in)
                 engine.start_hand(table)
                 engine.run_bots(table)
+            except InsufficientFunds:
+                messages.error(request, f"You are out of chips and need a balance of at least "
+                                        f"{table.min_buy_in} to buy back in. Use the Refill button, "
+                                        "or end the game.")
             except engine.PokerError as e:
                 messages.error(request, str(e))
     return redirect("poker_table", table_id=table_id)

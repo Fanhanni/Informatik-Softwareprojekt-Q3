@@ -173,6 +173,7 @@
     </style>
 </head>
 <body>
+    {% include "pages/_wallet_bar.html" %}
     <div class="table-felt">
         <h1>♠ Blackjack Table ♥</h1>
 
@@ -288,6 +289,7 @@
             renderCpuHands(data.cpu_hands, data.cpu_totals);
             renderPlayerHands(data.player_hands, data.player_totals, -1);
             showResultMessages(data.results, data.payouts, currentBet);
+            Wallet.set(data.balance);
             setPlaying(false);
         }
 
@@ -300,7 +302,13 @@
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
                 body: JSON.stringify({ bet: currentBet }),
             });
-            const data = await res.json();
+            const data = await Wallet.readJson(res);
+            const errorMessage = Wallet.errorMessage(res, data);
+            if (errorMessage) {
+                document.getElementById('result-message').textContent = errorMessage;
+                return;
+            }
+            Wallet.set(data.balance);
 
             renderCpuHands(data.cpu_hands, data.cpu_totals);
 
@@ -361,7 +369,13 @@
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
                 body: JSON.stringify({}),
             });
-            const data = await res.json();
+            const data = await Wallet.readJson(res);
+            const errorMessage = Wallet.errorMessage(res, data);
+            if (errorMessage) {
+                document.getElementById('result-message').textContent = errorMessage;
+                return;
+            }
+            Wallet.set(data.balance);
 
             renderPlayerHands(data.player_hands, data.player_totals, data.active_hand);
             document.getElementById('split-button').style.display = data.can_split ? 'inline-block' : 'none';

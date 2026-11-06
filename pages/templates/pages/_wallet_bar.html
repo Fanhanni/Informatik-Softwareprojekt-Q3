@@ -1,0 +1,101 @@
+<div id="wallet-bar" class="wallet-bar" title="Your balance" hidden>
+    <span class="wallet-coin">🪙</span>
+    <span id="wallet-amount">0.00</span>
+</div>
+
+<style>
+    .wallet-bar {
+        position: fixed;
+        top: 12px;
+        right: 14px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.7);
+        border: 2px solid gold;
+        color: #fff;
+        font-family: 'Georgia', serif;
+        font-size: 1rem;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    .wallet-bar[hidden] { display: none; }
+    @keyframes wallet-gain {
+        0%   { box-shadow: 0 0 0 0 rgba(80, 255, 120, 0.9); }
+        100% { box-shadow: 0 0 0 18px rgba(80, 255, 120, 0); }
+    }
+    @keyframes wallet-loss {
+        0%   { box-shadow: 0 0 0 0 rgba(255, 90, 90, 0.9); }
+        100% { box-shadow: 0 0 0 18px rgba(255, 90, 90, 0); }
+    }
+    .wallet-bar.gain { animation: wallet-gain 0.9s ease-out; }
+    .wallet-bar.loss { animation: wallet-loss 0.9s ease-out; }
+</style>
+
+<script>
+    // Shared helper for all games. Usage:
+    //   Wallet.set(data.balance)          show a new balance
+    //   Wallet.refresh()                  ask the server for the real balance
+    //   Wallet.readJson(res)              res.json() that never throws
+    //   Wallet.errorMessage(res, data)    text for a failed request, or null if ok
+    window.Wallet = (function () {
+        const bar = document.getElementById('wallet-bar');
+        const amountEl = document.getElementById('wallet-amount');
+        let current = null;
+
+        function format(value) {
+            return value.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+        }
+
+        function set(amount) {
+            if (amount === undefined || amount === null || isNaN(Number(amount))) return;
+            const value = Number(amount);
+            bar.hidden = false;
+            amountEl.textContent = format(value);
+            if (current !== null && value !== current) {
+                bar.classList.remove('gain', 'loss');
+                void bar.offsetWidth;
+                bar.classList.add(value > current ? 'gain' : 'loss');
+            }
+            current = value;
+        }
+
+        async function refresh() {
+            try {
+                const res = await fetch('/accounts/balance/');
+                if (!res.ok) {
+                    bar.hidden = true; // not logged in
+                    return;
+                }
+                const data = await res.json();
+                set(data.balance);
+            } catch (err) {
+                // Network hiccup: keep showing whatever we had.
+            }
+        }
+
+        async function readJson(res) {
+            try {
+                return await res.json();
+            } catch (err) {
+                return {};
+            }
+        }
+
+        function errorMessage(res, data) {
+            if (res.ok) return null;
+            if (res.status === 401) return 'Please log in to play.';
+            if (data && data.balance !== undefined) set(data.balance);
+            return (data && data.message) || 'Something went wrong. Please try again.';
+        }
+
+        refresh();
+        return { set, refresh, readJson, errorMessage };
+    })();
+</script>

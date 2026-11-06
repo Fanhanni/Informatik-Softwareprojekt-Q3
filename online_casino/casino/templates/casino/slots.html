@@ -81,6 +81,7 @@
     </style>
 </head>
 <body>
+    {% include "pages/_wallet_bar.html" %}
     <div class="slot-machine" style="--theme-color: {{ machine.theme_color }};">
         <h1>{{ machine.name }}</h1>
 
@@ -162,7 +163,13 @@
                 },
                 body: JSON.stringify({ bet: {{ machine.bet_cost }}, play_bonus: playBonus }),
             });
-            const data = await response.json();
+            const data = await Wallet.readJson(response);
+            const errorMessage = Wallet.errorMessage(response, data);
+            if (errorMessage) {
+                document.getElementById('result-message').textContent = errorMessage;
+                spinButton.disabled = false;
+                return;
+            }
 
             // Kick off each reel's spin animation, staggering the stop time slightly
             // so they don't all land in perfect unison (feels more like a real machine).
@@ -183,6 +190,7 @@
 
             setTimeout(() => {
                 spinButton.disabled = false;
+                Wallet.set(data.balance);
 
                 const msg = document.getElementById('result-message');
                 if (data.bonus_played) {
