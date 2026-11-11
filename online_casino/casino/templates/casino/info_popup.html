@@ -352,6 +352,7 @@ more('Common myths',
 /* ============================================================
    POP-UP LOGIC (no changes needed)
 ============================================================ */
+if (!GAMES.jackpot) GAMES.jackpot = GAMES.mega;
 (function () {
   var overlay  = document.getElementById('infoOverlay'); document.body.appendChild(overlay);
   var titleEl  = document.getElementById('infoTitle');
