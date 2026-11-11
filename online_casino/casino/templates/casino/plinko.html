@@ -300,5 +300,6 @@ window.addEventListener('resize', () => { cancelAnimationFrame(resizeTimer); res
 $('rows-out').textContent = rows;
 resize(); redraw(); updateStats();
 </script>
+{% include 'casino/info_popup.html' with game='plinko' %}
 </body>
 </html>

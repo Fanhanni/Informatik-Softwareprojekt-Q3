@@ -272,5 +272,6 @@ $('spin-btn').onclick = async () => {
   setTimeout(() => { clearAll(); setBusy(false); }, reduce ? 300 : 2200);
 };
 </script>
+{% include 'casino/info_popup.html' with game='roulette' %}
 </body>
 </html>
