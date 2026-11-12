@@ -21,6 +21,8 @@
   {% include "pages/_wallet_bar.html" %}
   <a class="home" href="{% url 'home' %}">&larr; Home</a>
   <h1>Poker</h1>
+  <p>Your balance: {{ balance }}</p>
+  {% for m in messages %}<p><strong>{{ m }}</strong></p>{% endfor %}
 
   {% for m in messages %}<p style="color:#fff">{{ m }}</p>{% endfor %}
 
@@ -40,6 +42,7 @@
           <option value="5">5</option>
         </select>
       </label>
+      <label>Chips: <input type="number" name="chips" value="1000" min="100" max="100000" step="100"></label>
       <button class="poker-button">Start game</button>
     </form>
   {% endfor %}
