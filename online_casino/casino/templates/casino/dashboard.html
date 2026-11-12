@@ -138,7 +138,7 @@
         const SOCKET_COUNT = 12;
         const csrfToken = "{{ csrf_token }}";
         const SYMBOL_HEIGHT = 28.8; // matches 1.8rem = 28.8px at default font size
-        const BONUS_POOL = ["0.1x", "0.5x", "1x", "2x", "5x", "10x", "50x", "100x"];
+        const wholeNumber = v => Math.round(Number(v)).toLocaleString('en-US');
 
         function spinStrip(stripEl, finalSymbol, extraSymbolPool, delay) {
             const spinLength = 20;
@@ -274,7 +274,7 @@
 
                 if (data.bonus_played) {
                     const bonusStrip = document.getElementById(`socket-${this.index}-bonus-strip`);
-                    if (bonusStrip) spinStrip(bonusStrip, data.bonus_symbol, BONUS_POOL, maxReelDelay + 0.2);
+                    if (bonusStrip) spinStrip(bonusStrip, data.bonus_symbol, cfg.bonus_symbols || [data.bonus_symbol], maxReelDelay + 0.2);
                 }
 
                 const totalAnimTime = (1.1 + maxReelDelay + (data.bonus_played ? 0.4 : 0)) * 1000;
@@ -286,11 +286,11 @@
                     const msgEl = this.container.querySelector('.result-msg');
                     if (data.bonus_played) {
                         msgEl.textContent = data.win
-                            ? `🎉 ${data.bonus_symbol} → ${data.win_amount.toFixed(2)}!`
+                            ? `🎉 ${data.bonus_symbol} → ${wholeNumber(data.win_amount)}!`
                             : `${data.bonus_symbol} — no win.`;
                     } else {
                         msgEl.textContent = data.win
-                            ? `🎉 Won ${data.win_amount.toFixed(2)}!`
+                            ? `🎉 Won ${wholeNumber(data.win_amount)}!`
                             : `No win.`;
                     }
 
