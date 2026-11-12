@@ -75,9 +75,14 @@ WSGI_APPLICATION = "online_casino.wsgi.application"
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+        'OPTIONS': {
+            'timeout': 20,                         # wait up to 20 s for another request to finish
+            'transaction_mode': 'IMMEDIATE',       # take the write lock at the start, so requests queue up
+            'init_command': 'PRAGMA journal_mode=WAL;',   # lets reads and writes overlap
+        },
     }
 }
 
