@@ -19,6 +19,11 @@ Craps: https://www.potawatomi.com/blog/how-play-craps-in-depth-guide-dice-game
 Roulette: https://www.riverwind.com/blog/how-is-roulette-played-a-quick-guide-for-beginners/   
 Baccarat: https://www.venetianlasvegas.com/resort/casino/table-games/how-to-play-baccarat.html 
 
+# Startup
+1. cd online_casino
+2. python manage.py makemigrations
+3. python manage.py migrate
+
 # Admin
 
 For auto creation of admin to work you must migrate To create an admin, run the following in the terminal:
