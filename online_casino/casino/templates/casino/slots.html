@@ -120,6 +120,8 @@
 
     <script>
         const ALL_SYMBOLS = {{ machine.symbols|safe }};
+        const BONUS_SYMBOLS = {% if machine.bonus_reel %}{{ machine.bonus_reel.symbols|safe }}{% else %}[]{% endif %};
+        const wholeNumber = v => Math.round(Number(v)).toLocaleString('en-US');
         const SYMBOL_HEIGHT = 64; // matches 4rem = 64px at default font size
 
         // Builds a strip of random symbols ending on finalSymbol, then animates
@@ -182,8 +184,7 @@
 
             if (data.bonus_played) {
                 const bonusStrip = document.getElementById('bonus-reel-strip');
-                const bonusPool = ["0.1x", "0.5x", "1x", "2x", "5x", "10x", "50x", "100x"];
-                spinStrip(bonusStrip, data.bonus_symbol, bonusPool, maxReelDelay + 0.2);
+                spinStrip(bonusStrip, data.bonus_symbol, BONUS_SYMBOLS, maxReelDelay + 0.2);
             }
 
             const totalAnimTime = (1.1 + maxReelDelay + (data.bonus_played ? 0.4 : 0)) * 1000;
@@ -195,11 +196,11 @@
                 const msg = document.getElementById('result-message');
                 if (data.bonus_played) {
                     msg.textContent = data.win
-                        ? `🎉 Bonus hit: ${data.bonus_symbol} → won ${data.win_amount.toFixed(2)}!`
+                        ? `🎉 Bonus hit: ${data.bonus_symbol} → won ${wholeNumber(data.win_amount)}!`
                         : `Bonus reel: ${data.bonus_symbol} — no win this time.`;
                 } else {
                     msg.textContent = data.win
-                        ? `🎉 You won ${data.win_amount.toFixed(2)}!`
+                        ? `🎉 You won ${wholeNumber(data.win_amount)}!`
                         : `No win — try again.`;
                 }
 
