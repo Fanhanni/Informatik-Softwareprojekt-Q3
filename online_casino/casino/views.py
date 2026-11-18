@@ -148,7 +148,6 @@ def slot_config_json(request, machine_key):
         "bet_cost": machine["bet_cost"],
         "has_bonus_reel": "bonus_reel" in machine,
         "bonus_extra_cost": machine.get("bonus_reel", {}).get("extra_cost"),
-        "bonus_symbols": machine.get("bonus_reel", {}).get("symbols", []),
     })
 
 

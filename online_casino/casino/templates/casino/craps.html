@@ -9,24 +9,18 @@
     <script src="{% static 'pages/theme.js' %}"></script>
     <style>
         body {
-            font-family: 'Georgia', serif;
-            color: white;
-            margin: 0;
-            min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 1rem;
+            padding: 1.25rem;
         }
         h1 {
-            color: gold;
-            text-shadow: 0 0 10px rgba(255,215,0,0.5);
-            letter-spacing: 2px;
-            margin: 0 0 1rem 0;
+            text-align: center;
+            margin: 0 0 0.5rem 0;
         }
         .instructions {
-            color: #aad;
+            color: var(--text-dim);
             font-size: 0.9rem;
             margin-bottom: 0.8rem;
             text-align: center;
@@ -37,14 +31,14 @@
             max-width: 1124px;
             height: 544px;
             box-sizing: border-box;
-            background: radial-gradient(ellipse at center, #0d5c3d 0%, #073825 85%);
-            border: 12px solid #4a2c17;
+            background: radial-gradient(ellipse at center, var(--felt-1) 0%, var(--felt-3) 88%);
+            border: 12px solid var(--rail);
             border-radius: 50% / 45%;
-            box-shadow: inset 0 0 70px rgba(0,0,0,0.6), 0 0 30px rgba(0,0,0,0.8);
+            box-shadow: 0 0 0 2px var(--accent-line), inset 0 0 70px rgba(0,0,0,0.6), 0 30px 60px -30px rgba(0,0,0,0.8);
             overflow: hidden;
             touch-action: none;
             --felt-cream: #f0e3bb;
-            --felt-brass: #d9bd75;
+            --felt-brass: color-mix(in srgb, var(--accent) 62%, #fff3d0);
             --felt-red: #a7433e;
         }
         .craps-table::before {
@@ -127,7 +121,7 @@
             border-radius: 2px;
         }
         .field-zone {
-            background: rgba(11, 47, 34, 0.42);
+            background: rgba(0, 0, 0, 0.26);
         }
         .come-zone {
             flex-grow: 1.25;
@@ -145,7 +139,7 @@
         .dont-come-zone {
             flex-grow: 0.8;
             color: var(--felt-brass);
-            background: rgba(11, 47, 34, 0.42);
+            background: rgba(0, 0, 0, 0.26);
         }
         .zone-title {
             font-size: 0.85rem;
@@ -192,7 +186,7 @@
             font-size: 0.9rem;
             font-weight: bold;
             color: var(--felt-cream);
-            background: rgba(8, 55, 39, 0.72);
+            background: rgba(0, 0, 0, 0.35);
             padding: 0;
             cursor: pointer;
         }
@@ -269,7 +263,7 @@
             color: var(--felt-brass);
             font-size: 0.62rem;
             font-weight: bold;
-            background: rgba(11, 47, 34, 0.48);
+            background: rgba(0, 0, 0, 0.26);
         }
         .line-bets small {
             margin-top: 0.12rem;
@@ -282,8 +276,9 @@
             box-sizing: border-box;
             margin-top: 0.75rem;
             padding: 0.75rem 1rem;
-            border: 1px solid rgba(217, 189, 117, 0.55);
-            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--card);
         }
         .bankroll-row {
             display: flex;
@@ -312,11 +307,11 @@
         .betting-form input {
             min-height: 2.35rem;
             box-sizing: border-box;
-            border: 1px solid rgba(217, 189, 117, 0.8);
-            border-radius: 4px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
             padding: 0.35rem 0.55rem;
-            color: #fff4d4;
-            background: #123c2d;
+            color: var(--text);
+            background: var(--card-2);
             font: inherit;
         }
         .betting-form select { min-width: 9.5rem; }
@@ -359,7 +354,7 @@
             padding: 0.35rem 0.5rem;
             border-left: 2px solid var(--felt-brass);
             color: var(--felt-cream);
-            background: rgba(8, 55, 39, 0.7);
+            background: var(--card-2);
             font-size: 0.75rem;
             text-align: left;
         }
@@ -425,7 +420,7 @@
         .point-banner {
             text-align: center;
             font-size: 1rem;
-            color: #aad;
+            color: var(--text-dim);
             margin: 0.8rem 0 0.3rem 0;
             min-height: 1.4rem;
         }
@@ -438,8 +433,9 @@
         #result-message {
             text-align: center;
             font-size: 1.2rem;
-            color: gold;
-            text-shadow: 0 0 8px rgba(255,215,0,0.4);
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--accent-hi);
             min-height: 1.8rem;
             margin: 0.5rem 0;
         }
@@ -458,8 +454,6 @@
         input#bet-input {
             width: 4rem;
             padding: 0.4rem;
-            border-radius: 6px;
-            border: none;
             text-align: center;
             font-size: 1rem;
         }
@@ -467,9 +461,11 @@
             display: block;
             text-align: center;
             margin-top: 1.2rem;
-            color: gold;
+            color: var(--text-dim);
             text-decoration: none;
+            font-size: 0.92rem;
         }
+        .home-link:hover { color: var(--text); }
 
         .die { will-change: transform; touch-action: none; }
         .die-shadow {
@@ -480,9 +476,9 @@
         }
         .craps-table { user-select: none; -webkit-user-select: none; }
 
-        .craps-btn { background: linear-gradient(145deg, #d4af37, #b8860b); color: #111; border: none; padding: 0.5rem 1.1rem;
-            border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 0 0.3rem; }
-        .craps-btn:hover { filter: brightness(1.12); }
+        .craps-btn { background: var(--accent); color: var(--accent-ink); border: none; padding: 0.5rem 1.1rem;
+            border-radius: var(--radius-sm); font-size: 1rem; font-weight: 700; cursor: pointer; margin: 0 0.3rem; }
+        .craps-btn:hover { filter: brightness(1.08); }
         .auto-label { margin: 0 0.5rem; cursor: pointer; user-select: none; }
         .spark { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 2px; z-index: 40; pointer-events: none; }
 
