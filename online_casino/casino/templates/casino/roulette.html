@@ -281,9 +281,10 @@ $('spin-btn').onclick = async () => {
   $('history').innerHTML = history.map(n => `<span class="h ${colorOf(n)}">${n}</span>`).join('');
 
   bets.forEach(b => { if (b.chip) b.chip.classList.toggle('win', b.numbers.includes(data.number)); });
-  const sign = data.net > 0 ? '+' : '';
-  $('message').innerHTML = `<b>${data.number} ${data.color}.</b> ` + (data.total_return
-    ? `Your bets returned ${data.total_return} (${sign}${data.net}).` : 'No winning bets this round.');
+  // Only a profit is announced; losses and break-even rounds just show the number.
+  // Only the winnings of winning bets are shown; stakes lost on other bets are not mentioned.
+  const won = data.bets.reduce((sum, b) => sum + (b.return > 0 ? b.return - b.amount : 0), 0);
+  $('message').innerHTML = `<b>${data.number} ${data.color}.</b>` + (won > 0 ? ` You won ${won}.` : '');
   lastBets = snapshot;
   setTimeout(() => { clearAll(); setBusy(false); }, reduce ? 300 : 2200);
 };
