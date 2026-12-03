@@ -549,6 +549,11 @@ def craps_remove_bet(request):
 @api_login_required
 def craps_reset(request):
     game = _get_craps_game(request)
+    if game["bets"]:
+        return JsonResponse(
+            {"error": "Finish or take down your bets before starting a new game."},
+            status=400,
+        )
     refund = sum(bet["amount"] + bet.get("odds", 0) for bet in game["bets"])
     balance = credit(request.user, refund)
     game = new_game_state()

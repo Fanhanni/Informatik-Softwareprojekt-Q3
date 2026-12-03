@@ -149,7 +149,9 @@ def place_bet(state, bet_type, amount, number=None):
         )
         if parent is None:
             raise ValueError("Place a Come bet on that number before taking odds.")
-
+        
+    if parent is not None and parent.get("odds", 0) + amount > 5 * parent["amount"]:
+        raise ValueError("Odds are limited to 5 times your line bet.")
     state["bankroll"] = _money(state["bankroll"] - amount)
     if parent is not None:
         parent["odds"] = parent.get("odds", 0) + amount
