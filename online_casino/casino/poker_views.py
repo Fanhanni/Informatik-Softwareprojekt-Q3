@@ -11,6 +11,8 @@ from .models import PokerTable, PokerSeat
 from . import poker_logic as engine
 
 LOGIN = "/accounts/login/"
+MAX_CASHOUT_MULTIPLE = 2     # at most 2x your buy-in can be cashed out
+PROFIT_PAYOUT_RATE = 0.75    # profit above the buy-in is paid at 75%
 
 
 def _my_table(request, table_id, lock=False):
@@ -90,8 +92,11 @@ def poker_quit(request, table_id):
         table = _my_table(request, table_id, lock=True)
         seat = table.seats.filter(user=request.user).first()
         if seat and seat.stack > 0:
-            credit(request.user, seat.stack)
-            messages.success(request, f"You cashed out {seat.stack} chips.")
+            buy_in = table.min_buy_in
+            capped = min(seat.stack, buy_in * MAX_CASHOUT_MULTIPLE)
+            payout = capped if capped <= buy_in else buy_in + int((capped - buy_in) * PROFIT_PAYOUT_RATE)
+            credit(request.user, payout)
+            messages.success(request, f"You cashed out {payout} chips.")
         table.delete()
     return redirect("poker_lobby")
 
