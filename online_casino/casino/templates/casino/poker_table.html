@@ -80,6 +80,7 @@
 </head>
 <body>
   {% include "pages/_wallet_bar.html" %}
+  <script>window.SFX_ME = "{{ request.user.username|escapejs }}";</script>
   <style>.top { margin-top:44px; }</style>
   <div class="top">
     <a href="{% url 'poker_lobby' %}">&larr; Lobby</a>

@@ -123,4 +123,9 @@ patch(R, "  Wallet.set(data.balance);  // update the balance only once the wheel
          "  else Sfx.play('lose');\n",
       "roulette: result sounds")
 
+# ---------------------------------------------------------------- poker: tell the sound script who "you" are
+patch("casino/templates/casino/poker_table.html", '{% include "pages/_wallet_bar.html" %}',
+      '{% include "pages/_wallet_bar.html" %}\n  <script>window.SFX_ME = "{{ request.user.username|escapejs }}";</script>',
+      "poker table: player name for the win sound")
+
 print(f"\n{done} change(s) made, {skipped} skipped.")
