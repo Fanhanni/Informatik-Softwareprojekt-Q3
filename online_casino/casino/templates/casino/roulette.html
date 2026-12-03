@@ -214,7 +214,7 @@ function add(numbers, anchor, amount) {
 const undoStack = [];
 function place(numbers, anchor) {
   if (busy) return;
-  const b = add(numbers, anchor, chipValue); undoStack.push({ key: b.key, amount: chipValue });
+  const b = add(numbers, anchor, chipValue); Sfx.play('chip'); undoStack.push({ key: b.key, amount: chipValue });
   $('message').textContent = 'Ready when you are.';
 }
 function remove(numbers) {
@@ -268,10 +268,15 @@ $('spin-btn').onclick = async () => {
     if (problem) throw new Error(problem);
   } catch (e) { $('message').textContent = 'Could not spin: ' + e.message; setBusy(false); return; }
 
+  Sfx.play('wheel', { dur: reduce ? 0.6 : 6.2 });
   await animateTo(data.number);
   const hub = $('hub'); hub.textContent = data.number; hub.className = data.color + ' pop';
   cells[data.number].classList.add('win-cell');
   Wallet.set(data.balance);  // update the balance only once the wheel has stopped
+  Sfx.play('thud');
+  if (data.net > 0) Sfx.winTier(data.total_return / Math.max(1, data.total_bet));
+  else if (data.total_return > 0) Sfx.play('coin');
+  else Sfx.play('lose');
   history.unshift(data.number); history = history.slice(0, 14);
   $('history').innerHTML = history.map(n => `<span class="h ${colorOf(n)}">${n}</span>`).join('');
 

@@ -186,6 +186,7 @@ function ballPos(b, now) {
   let i = 0;
   while (i < b.ends.length && e >= b.ends[i]) i++;
   if (i >= b.ends.length) return null;
+  if (i !== b.lastI) { b.lastI = i; if (i >= 1) Sfx.play('tick'); }     // ball hits a peg
   const from = i ? b.ends[i - 1] : 0;
   const f = (e - from) / (b.ends[i] - from), a = b.pts[i], c = b.pts[i + 1];
   const hop = (i === 0 || i === b.ends.length - 1) ? 0 : geom.vs * 0.28;     // little bounce off each peg
@@ -226,6 +227,9 @@ function land(b, now) {
   owed = Math.max(0, Math.round((owed - b.payout) * 100) / 100);
   flashes[b.slot] = now;
   totalWon += b.payout;
+  if (b.mult >= 10) Sfx.winTier(b.mult);
+  else if (b.mult > 1) Sfx.play('coin', { pitch: Math.min(1.6, 0.9 + b.mult * 0.15) });
+  else Sfx.play('thud');
   showBalance(); updateStats(); updateLock();
 }
 
@@ -260,7 +264,7 @@ async function pump() {
       const data = await Wallet.readJson(res);
       const problem = Wallet.errorMessage(res, data);
       if (problem) {
-        queue.length = 0; msg(problem);
+        queue.length = 0; msg(problem); Sfx.play('error');
         if (data.balance !== undefined) serverBalance = Number(data.balance);
         showBalance();     // winnings of balls still falling stay hidden until they land
         break;
@@ -278,6 +282,7 @@ function dropBall() {
   if (!Number.isInteger(bet) || bet < 1 || bet > 100000) { msg('Ball value must be a whole number from 1 to 100,000.'); return; }
   if (queue.length >= MAX_QUEUED) return;
   msg('');
+  Sfx.play('drop');
   queue.push({ rows, bet });
   updateLock(); pump();
 }
