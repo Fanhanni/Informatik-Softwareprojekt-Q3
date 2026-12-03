@@ -1,3 +1,19 @@
+{% load static %}
+<script src="{% static 'pages/sounds.js' %}"></script>
+<style>
+    .sound-toggle {
+        font: inherit;
+        font-size: 0.95rem;
+        line-height: 1;
+        padding: 0.1rem 0.35rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+    .sound-toggle:hover { background: rgba(255, 255, 255, 0.15); }
+</style>
 {% comment %}
   App shell: top bar, side navigation and mobile bottom bar.
   Included at the top of every page, so the whole site shares one frame.
@@ -38,6 +54,7 @@
     <div id="wallet-bar" class="wallet-bar" title="Your balance" hidden>
         <span class="wallet-coin"><svg class="ico"><use href="#i-coin"/></svg></span>
         <span id="wallet-amount">0.00</span>
+        <button id="wallet-sound-toggle" class="sound-toggle" type="button" title="Sound on/off" aria-label="Sound on/off">🔊</button>
         <button id="wallet-refill" class="wallet-refill" type="button" hidden>Refill</button>
     </div>
 
@@ -136,7 +153,6 @@
         mark([].slice.call(document.querySelectorAll('.bottomnav a[href]')));
     })();
 </script>
-
 <script>
     // Shared helper for all games. Usage:
     //   Wallet.set(data.balance)          show a new balance
@@ -147,6 +163,14 @@
         const bar = document.getElementById('wallet-bar');
         const amountEl = document.getElementById('wallet-amount');
         const refillBtn = document.getElementById('wallet-refill');
+        const soundBtn = document.getElementById('wallet-sound-toggle');
+        function showSound() { soundBtn.textContent = (window.Sfx && Sfx.isOn()) ? '🔊' : '🔇'; }
+        soundBtn.addEventListener('click', () => {
+            if (!window.Sfx) return;
+            Sfx.toggle(); showSound();
+            if (Sfx.isOn()) Sfx.play('click');
+        });
+        showSound();
         let current = null;
         let refillBelow = null; // set by refresh(); the server decides who may refill
 
@@ -225,6 +249,7 @@
                     alert(errorMessage(res, data));
                 } else {
                     set(data.balance);
+                    if (window.Sfx) Sfx.play('coin');
                 }
             } catch (err) {
                 alert('Could not refill. Please try again.');
