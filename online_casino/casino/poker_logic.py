@@ -7,6 +7,9 @@ SUITS = "shdc"
 HAND_NAMES = ["High card", "Pair", "Two pair", "Three of a kind", "Straight",
               "Flush", "Full house", "Four of a kind", "Straight flush"]
 
+RAKE_PERCENT = 5      # house keeps 5% of the pot...
+RAKE_CAP = 50         # ...but at most 50 chips per hand
+
 
 class PokerError(Exception):
     pass
@@ -59,6 +62,8 @@ def _put_in(table, seat, amount):
 
 def _finish(table, winners, text):
     table.seats.update(bet=0)
+    if len(table.community) >= 3:                       # "no flop, no drop"
+        table.pot -= min(table.pot * RAKE_PERCENT // 100, RAKE_CAP)
     share, rest = divmod(table.pot, len(winners))
     for i, s in enumerate(winners):
         s.bet = 0
