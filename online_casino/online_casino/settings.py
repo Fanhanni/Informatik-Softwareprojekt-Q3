@@ -78,6 +78,16 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+        "OPTIONS": {
+            # Wait up to 20 s for a lock instead of failing after 5 s.
+            "timeout": 20,
+            # Take the write lock when the transaction STARTS. Without this,
+            # a transaction that first reads (get_profile) and then writes
+            # (debit) fails instantly with "database is locked".
+            "transaction_mode": "IMMEDIATE",
+            # WAL: readers (/accounts/balance/) no longer block the writer.
+            "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+        },
     }
 }
 

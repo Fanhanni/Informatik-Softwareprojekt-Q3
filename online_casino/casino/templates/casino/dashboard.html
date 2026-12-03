@@ -169,6 +169,14 @@
         const csrfToken = "{{ csrf_token }}";
         const SYMBOL_HEIGHT = 28.8; // matches 1.8rem = 28.8px at default font size
         const BONUS_POOL = ["0.1x", "0.5x", "1x", "2x", "5x", "10x", "50x", "100x"];
+        const MAX_QUEUE = 10;   // spins one socket may have waiting at once
+
+        // Up to 12 sockets finish at the same time: ask for the balance once, not 12 times.
+        let balanceTimer = null;
+        function scheduleBalanceRefresh() {
+            clearTimeout(balanceTimer);
+            balanceTimer = setTimeout(() => Wallet.refresh(), 250);
+        }
 
         function spinStrip(stripEl, finalSymbol, extraSymbolPool, delay) {
             const spinLength = 20;
@@ -198,10 +206,15 @@
                 this.index = index;
                 this.machineKey = null;
                 this.machineConfig = null;
+                this.chain = Promise.resolve();   // requests of one socket go out one after another
+                this.queued = 0;                  // spins waiting or in flight
+                this.spinSeq = 0;                 // newest spin wins the animation
                 this.renderPicker();
             }
 
             renderPicker() {
+                this.machineKey = null;
+                this.machineConfig = null;
                 this.container.classList.remove('win-flash');
                 this.container.innerHTML = `
                     <select class="machine-picker">
@@ -271,16 +284,30 @@
                 this.container.querySelector('.change-btn').addEventListener('click', () => this.renderPicker());
             }
 
-            async spin() {
+            // Spam-friendly: every click queues one more spin. Requests of one socket
+            // are sent one at a time (fast, the server answers in ms), but the reel
+            // animation never blocks the next click. A newer spin simply restarts
+            // the reels; earlier wins still pay out and still play their sound.
+            spin() {
+                if (!this.machineKey || this.queued >= MAX_QUEUE) return;
+                this.queued++;
+                this.chain = this.chain
+                    .then(() => this.requestSpin())
+                    .catch(() => {
+                        const msg = this.container.querySelector('.result-msg');
+                        if (msg) msg.textContent = 'Network error, try again.';
+                    })
+                    .finally(() => { this.queued--; });
+            }
+
+            async requestSpin() {
                 const cfg = this.machineConfig;
+                const key = this.machineKey;
+                if (!cfg || !key) return;
                 const bonusCheckbox = this.container.querySelector('.bonus-checkbox');
                 const playBonus = bonusCheckbox ? bonusCheckbox.checked : false;
-                const spinBtn = this.container.querySelector('.spin-btn');
 
-                if (spinBtn) spinBtn.disabled = true;
-                Sfx.play('spin');
-
-                const res = await fetch(`/casino/slots/${this.machineKey}/spin/`, {
+                const res = await fetch(`/casino/slots/${key}/spin/`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -290,48 +317,45 @@
                 });
                 const data = await Wallet.readJson(res);
                 const errorMessage = Wallet.errorMessage(res, data);
+                const msgEl = this.container.querySelector('.result-msg');
                 if (errorMessage) {
-                    this.container.querySelector('.result-msg').textContent = errorMessage;
+                    if (msgEl) msgEl.textContent = errorMessage;
                     Sfx.play('error');
-                    if (spinBtn) spinBtn.disabled = false;
                     return;
                 }
+                if (this.machineKey !== key) return;   // machine was changed meanwhile
+
+                const seq = ++this.spinSeq;
+                Sfx.play('spin');
 
                 data.reels.forEach((symbol, i) => {
                     const stripEl = document.getElementById(`socket-${this.index}-strip-${i}`);
                     if (stripEl) spinStrip(stripEl, symbol, cfg.symbols || ['❔'], i * 0.2);
                 });
-
                 const maxReelDelay = (data.reels.length - 1) * 0.2;
-
                 if (data.bonus_played) {
                     const bonusStrip = document.getElementById(`socket-${this.index}-bonus-strip`);
                     if (bonusStrip) spinStrip(bonusStrip, data.bonus_symbol, BONUS_POOL, maxReelDelay + 0.2);
                 }
-
                 const totalAnimTime = (1.1 + maxReelDelay + (data.bonus_played ? 0.4 : 0)) * 1000;
 
                 setTimeout(() => {
-                    if (spinBtn) spinBtn.disabled = false;
-                    Wallet.refresh();
-
-                    const msgEl = this.container.querySelector('.result-msg');
-                    if (data.bonus_played) {
-                        msgEl.textContent = data.win
-                            ? `🎉 ${data.bonus_symbol} → ${data.win_amount.toFixed(2)}!`
-                            : `${data.bonus_symbol} — no win.`;
-                    } else {
-                        msgEl.textContent = data.win
-                            ? `🎉 Won ${data.win_amount.toFixed(2)}!`
-                            : `No win.`;
+                    scheduleBalanceRefresh();
+                    const el = this.container.querySelector('.result-msg');
+                    // Only the newest spin writes the text; older ones would flicker.
+                    if (el && seq === this.spinSeq) {
+                        if (data.bonus_played) {
+                            el.textContent = data.win
+                                ? `🎉 ${data.bonus_symbol} → ${data.win_amount}!`
+                                : `${data.bonus_symbol} — no win.`;
+                        } else {
+                            el.textContent = data.win ? `🎉 Won ${data.win_amount}!` : 'No win.';
+                        }
                     }
-
                     if (data.win && data.win_amount > 0) {
                         Sfx.winTier(data.win_amount / cfg.bet_cost);
                         this.container.classList.add('win-flash');
-                        setTimeout(() => {
-                            this.container.classList.remove('win-flash');
-                        }, 1500);
+                        setTimeout(() => this.container.classList.remove('win-flash'), 1500);
                     }
                 }, totalAnimTime);
             }
@@ -349,10 +373,10 @@
             }
 
             document.getElementById('play-all-btn').addEventListener('click', () => {
-                sockets.forEach(socket => {
-                    if (socket.machineKey) {
-                        socket.spin();
-                    }
+                // Spam as much as you like: a tiny stagger keeps the 12 requests from
+                // hitting the database in the exact same millisecond.
+                sockets.filter(sk => sk.machineKey).forEach((socket, i) => {
+                    setTimeout(() => socket.spin(), i * 40);
                 });
             });
         });

@@ -1,5 +1,6 @@
 import random
 from collections import Counter
+from decimal import Decimal, ROUND_HALF_UP
 
 
 def spin_reels(machine):
@@ -48,3 +49,10 @@ def spin_bonus_reel(machine):
 def apply_bonus(base_win, numeric_multiplier, max_win):
     final_win = base_win * numeric_multiplier
     return min(final_win, max_win)
+
+
+def round_win(amount):
+    """Round a win to whole coins (half up). All other games only accept
+    whole-number bets, so cent wins from partial matches / 0.1x bonus
+    multipliers would be unusable. Call this ONCE, on the final amount."""
+    return int(Decimal(str(amount)).quantize(Decimal(1), rounding=ROUND_HALF_UP))

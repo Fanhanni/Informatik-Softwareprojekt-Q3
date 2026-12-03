@@ -22,7 +22,7 @@ from pages.wallet import (
 )
 
 from .slot_config import SLOT_MACHINES
-from .slot_logic import spin_reels, calculate_payout, spin_bonus_reel, apply_bonus
+from .slot_logic import spin_reels, calculate_payout, spin_bonus_reel, apply_bonus, round_win
 from .blackjack_logic import (
     new_shuffled_deck, deal_table, hand_value,
     dealer_should_hit, resolve_round, is_blackjack,
@@ -116,12 +116,14 @@ def slot_spin(request, machine_key):
                     "extra_cost": extra_cost,
                 })
 
+            # Whole coins only (see round_win), after bonus is applied.
+            win_amount = round_win(win_amount)
             balance = credit(request.user, win_amount)
     except InsufficientFunds:
         return insufficient_funds_response(request.user)
 
     response_data.update({
-        "win": to_money(win_amount) > 0,
+        "win": win_amount > 0,
         "win_amount": money_json(win_amount),
         "balance": money_json(balance),
     })

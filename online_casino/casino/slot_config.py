@@ -5,11 +5,11 @@ SLOT_MACHINES = {
         "symbols": ["🍒", "🍋", "🔔", "⭐", "7️⃣"],
         "weights": [35, 30, 20, 10, 5],
         "payouts": {
-            "🍒": 2,
-            "🍋": 3,
-            "🔔": 5,
-            "⭐": 10,
-            "7️⃣": 50,
+            "🍒": 6,
+            "🍋": 10,
+            "🔔": 30,
+            "⭐": 130,
+            "7️⃣": 600,
         },
         "bet_cost": 1,
         "reels": 3,
@@ -21,11 +21,11 @@ SLOT_MACHINES = {
             "symbols": ["🍉", "🍇", "🍓", "🍍", "🥝"],
             "weights": [35, 30, 20, 10, 5],
             "payouts": {
-                "🍉": 2,
-                "🍇": 3,
-                "🍓": 5,
-                "🍍": 10,
-                "🥝": 50,
+                "🍉": 8,
+                "🍇": 12,
+                "🍓": 18,
+                "🍍": 30,
+                "🥝": 200,
             },
             "bet_cost": 2,
             "reels": 5,          # now 5 reels like jackpot
@@ -34,8 +34,8 @@ SLOT_MACHINES = {
             # Partial matches so 5-reel odds are still playable — no bonus reel though.
             "partial_match_scale": {
                 5: 1.0,
-                4: 0.15,
-                3: 0.03,
+                4: 0.5,
+                3: 0.1,
             },
         },
     "jackpot": {
@@ -44,11 +44,11 @@ SLOT_MACHINES = {
         "symbols": ["💎", "🔷", "🎰", "👑", "💰"],
         "weights": [35, 30, 20, 10, 5],
         "payouts": {
-            "💎": 2,
-            "🔷": 3,
-            "🎰": 5,
-            "👑": 10,
-            "💰": 100,
+            "💎": 6,
+            "🔷": 12,
+            "🎰": 25,
+            "👑": 60,
+            "💰": 360,
         },
         "bet_cost": 10,
         "reels": 5,
@@ -57,14 +57,14 @@ SLOT_MACHINES = {
         # Partial-match payouts: {number_matching: fraction_of_full_payout}
         "partial_match_scale": {
             5: 1.0,    # full payout
-            4: 0.15,   # 15% of the symbol's payout
-            3: 0.03,   # 3% of the symbol's payout
+            4: 0.5,    # 50% of the symbol's payout
+            3: 0.1,    # 10% of the symbol's payout
         },
 
         "bonus_reel": {
             "extra_cost": 20,
             "symbols": ["0.1x", "0.5x", "1x", "2x", "5x", "10x", "50x", "100x"],
-            "weights":  [30,     25,    20,   12,   8,    3,     1.5,   0.5],
+            "weights":  [28,     24,    20,   14,   8,    3.5,   1.75,  0.75],
         },
         "max_win": 1_000_000,
     },
