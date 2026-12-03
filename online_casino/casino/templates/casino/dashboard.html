@@ -248,6 +248,7 @@
                 const spinBtn = this.container.querySelector('.spin-btn');
 
                 if (spinBtn) spinBtn.disabled = true;
+                Sfx.play('spin');
 
                 const res = await fetch(`/casino/slots/${this.machineKey}/spin/`, {
                     method: 'POST',
@@ -261,6 +262,7 @@
                 const errorMessage = Wallet.errorMessage(res, data);
                 if (errorMessage) {
                     this.container.querySelector('.result-msg').textContent = errorMessage;
+                    Sfx.play('error');
                     if (spinBtn) spinBtn.disabled = false;
                     return;
                 }
@@ -295,6 +297,7 @@
                     }
 
                     if (data.win && data.win_amount > 0) {
+                        Sfx.winTier(data.win_amount / cfg.bet_cost);
                         this.container.classList.add('win-flash');
                         setTimeout(() => {
                             this.container.classList.remove('win-flash');

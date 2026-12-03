@@ -1,6 +1,9 @@
+{% load static %}
+<script src="{% static 'pages/sounds.js' %}"></script>
 <div id="wallet-bar" class="wallet-bar" title="Your balance" hidden>
     <span class="wallet-coin">🪙</span>
     <span id="wallet-amount">0.00</span>
+    <button id="sound-toggle" class="sound-toggle" type="button" title="Sound on/off" aria-label="Sound on/off">🔊</button>
     <button id="wallet-refill" class="wallet-refill" type="button" hidden>Refill</button>
 </div>
 
@@ -37,6 +40,18 @@
     .wallet-refill:hover:not(:disabled) { background: #ffe14d; }
     .wallet-refill:disabled { opacity: 0.5; cursor: wait; }
     .wallet-refill[hidden] { display: none; }
+    .sound-toggle {
+        font: inherit;
+        font-size: 0.95rem;
+        line-height: 1;
+        padding: 0.1rem 0.35rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+    .sound-toggle:hover { background: rgba(255, 255, 255, 0.15); }
     @keyframes wallet-gain {
         0%   { box-shadow: 0 0 0 0 rgba(80, 255, 120, 0.9); }
         100% { box-shadow: 0 0 0 18px rgba(80, 255, 120, 0); }
@@ -54,6 +69,14 @@
         const bar = document.getElementById('wallet-bar');
         const amountEl = document.getElementById('wallet-amount');
         const refillBtn = document.getElementById('wallet-refill');
+        const soundBtn = document.getElementById('sound-toggle');
+        function showSound() { soundBtn.textContent = (window.Sfx && Sfx.isOn()) ? '🔊' : '🔇'; }
+        soundBtn.addEventListener('click', () => {
+            if (!window.Sfx) return;
+            Sfx.toggle(); showSound();
+            if (Sfx.isOn()) Sfx.play('click');
+        });
+        showSound();
         let current = null;
         let refillBelow = null; // set by refresh(); the server decides who may refill
 
@@ -133,6 +156,7 @@
                     alert(errorMessage(res, data));
                 } else {
                     set(data.balance);
+                    if (window.Sfx) Sfx.play('coin');
                 }
             } catch (err) {
                 alert('Could not refill. Please try again.');

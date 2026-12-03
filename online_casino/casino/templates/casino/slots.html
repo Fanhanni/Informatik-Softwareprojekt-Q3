@@ -156,6 +156,7 @@
             const spinButton = this;
 
             spinButton.disabled = true;
+            Sfx.play('spin');
 
             const response = await fetch(`/casino/slots/${machineKey}/spin/`, {
                 method: 'POST',
@@ -169,6 +170,7 @@
             const errorMessage = Wallet.errorMessage(response, data);
             if (errorMessage) {
                 document.getElementById('result-message').textContent = errorMessage;
+                Sfx.play('error');
                 spinButton.disabled = false;
                 return;
             }
@@ -181,6 +183,7 @@
             });
 
             const maxReelDelay = (data.reels.length - 1) * 0.2;
+            data.reels.forEach((_, i) => setTimeout(() => Sfx.play('reelStop'), (1.1 + i * 0.2) * 1000));
 
             if (data.bonus_played) {
                 const bonusStrip = document.getElementById('bonus-reel-strip');
@@ -206,6 +209,7 @@
 
                 const slotMachineEl = document.querySelector('.slot-machine');
                 if (data.win && data.win_amount > 0) {
+                    Sfx.winTier(data.win_amount / data.bet_amount);
                     slotMachineEl.classList.add('win-flash');
                     setTimeout(() => {
                         slotMachineEl.classList.remove('win-flash');
