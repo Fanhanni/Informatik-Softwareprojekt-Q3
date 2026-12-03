@@ -3,45 +3,49 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign Up - Online Casino</title>
     <link rel="stylesheet" href="{% static 'pages/style.css' %}">
     <script src="{% static 'pages/theme.js' %}"></script>
 </head>
 <body>
-    <a href="/" class="account-link">← Home</a>
-    <div class="container">
-        <h1>Create Account</h1>
+    {% include "pages/_wallet_bar.html" %}
 
-        <form method="post" class="auth-form">
-            {% csrf_token %}
-            {{ form.username }}
-            {% for error in form.username.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+    <main class="auth-wrap">
+        <div class="auth-card">
+            <h1>Create account</h1>
 
-            {{ form.first_name }}
-            {% for error in form.first_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                {{ form.username }}
+                {% for error in form.username.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
 
-            {{ form.last_name }}
-            {% for error in form.last_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                {{ form.first_name }}
+                {% for error in form.first_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
 
-            {{ form.email }}
-            {% for error in form.email.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                {{ form.last_name }}
+                {% for error in form.last_name.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
 
-            {{ form.birth_date }}
-            {% for error in form.birth_date.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                {{ form.email }}
+                {% for error in form.email.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
 
-            {{ form.phone_number }}
-            {% for error in form.phone_number.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                {{ form.birth_date }}
+                {% for error in form.birth_date.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
 
-            {{ form.password1 }}
-            {% for error in form.password1.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                {{ form.phone_number }}
+                {% for error in form.phone_number.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
 
-            {{ form.password2 }}
-            {% for error in form.password2.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+                {{ form.password1 }}
+                {% for error in form.password1.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
 
-            <button type="submit" class="btn">Sign Up</button>
-        </form>
+                {{ form.password2 }}
+                {% for error in form.password2.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
 
-        <p class="subtitle">Already have an account? <a href="/accounts/login/">Log in</a></p>
-    </div>
+                <button type="submit" class="btn">Sign Up</button>
+            </form>
+
+            <p class="auth-alt">Already have an account? <a href="/accounts/login/">Log in</a></p>
+        </div>
+    </main>
 </body>
 </html>

@@ -3,27 +3,31 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - Online Casino</title>
     <link rel="stylesheet" href="{% static 'pages/style.css' %}">
     <script src="{% static 'pages/theme.js' %}"></script>
 </head>
 <body>
-    <a href="/" class="account-link">← Home</a>
-    <div class="container">
-        <h1>👤 Login</h1>
+    {% include "pages/_wallet_bar.html" %}
 
-        {% if form.errors %}
-            <p class="form-error">Invalid username or password.</p>
-        {% endif %}
+    <main class="auth-wrap">
+        <div class="auth-card">
+            <h1>Log in</h1>
 
-        <form method="post" class="auth-form">
-            {% csrf_token %}
-            <input type="text" name="username" placeholder="Username" required>
-            <input type="password" name="password" placeholder="Password" required>
-            <button type="submit" class="btn">Log In</button>
-        </form>
+            {% if form.errors %}
+                <p class="form-error">Invalid username or password.</p>
+            {% endif %}
 
-        <p class="subtitle">No account yet? <a href="/accounts/signup/">Sign up</a></p>
-    </div>
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <input type="text" name="username" placeholder="Username" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <button type="submit" class="btn">Log In</button>
+            </form>
+
+            <p class="auth-alt">No account yet? <a href="/accounts/signup/">Sign up</a></p>
+        </div>
+    </main>
 </body>
 </html>

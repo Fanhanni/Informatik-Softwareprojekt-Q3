@@ -3,49 +3,107 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Settings - Online Casino</title>
     <link rel="stylesheet" href="{% static 'pages/style.css' %}">
     <script src="{% static 'pages/theme.js' %}"></script>
 </head>
 <body>
-    <a href="/" class="account-link">← Home</a>
-    <div class="container">
-        <h1>⚙ Settings</h1>
-        <p class="subtitle">Manage your preferences</p>
+    {% include "pages/_wallet_bar.html" %}
 
-        <div class="game-list">
-
-            <div class="game-card settings-card">
-                <span class="game-name">Sound</span>
-                <button id="sound-toggle" class="sound-btn">
-                    <span class="sound-icon">🔊</span>
-                    <span class="sound-label">On</span>
-                </button>
-            </div>
-
-            <div class="game-card settings-card brightness-card">
-                <span class="game-name">Brightness</span>
-                <input type="range" id="brightness-slider" min="50" max="150" value="100">
-            </div>
-
-            <div class="game-card settings-card brightness-card">
-                <span class="game-name">🍀 Luck Multiplier: <span id="luck-value">1</span>x</span>
-                <input type="range" id="luck-slider" min="1" max="10" value="1">
-            </div>
-
-            <div class="game-card settings-card">
-                <span class="game-name">Table Felt Color</span>
-                <select id="felt-color" class="felt-select">
-                    <option value="green">Classic Green</option>
-                    <option value="red">Deep Red</option>
-                    <option value="blue">Midnight Blue</option>
-                </select>
-            </div>
-
+    <main class="app-main">
+        <div class="page-head">
+            <h1>Settings</h1>
+            <p>Manage your preferences. They are saved in this browser.</p>
         </div>
 
-        <a href="/" class="settings-link">← Back to Home</a>
-    </div>
+        <div class="settings-stack">
+
+            <section class="panel">
+                <h2>Appearance</h2>
+                <p class="panel-sub">Pick a ready-made theme or build your own below.</p>
+
+                <div class="swatches" id="swatches" role="group" aria-label="Color theme">
+                    <button type="button" class="swatch" data-preset="velvet" aria-pressed="false" style="--sw-bg:#150f1f; --sw-surface:#2a2040; --sw-accent:#ffb84d">
+                        <span class="swatch-preview"><i></i><i></i><i></i></span>Velvet
+                    </button>
+                    <button type="button" class="swatch" data-preset="midnight" aria-pressed="false" style="--sw-bg:#0d1520; --sw-surface:#1d3350; --sw-accent:#58a6ff">
+                        <span class="swatch-preview"><i></i><i></i><i></i></span>Midnight
+                    </button>
+                    <button type="button" class="swatch" data-preset="emerald" aria-pressed="false" style="--sw-bg:#0d1612; --sw-surface:#1d3a2e; --sw-accent:#2fd68e">
+                        <span class="swatch-preview"><i></i><i></i><i></i></span>Emerald
+                    </button>
+                    <button type="button" class="swatch" data-preset="crimson" aria-pressed="false" style="--sw-bg:#170d11; --sw-surface:#3a1d28; --sw-accent:#ff5c7a">
+                        <span class="swatch-preview"><i></i><i></i><i></i></span>Crimson
+                    </button>
+                    <button type="button" class="swatch" data-preset="graphite" aria-pressed="false" style="--sw-bg:#121214; --sw-surface:#2a2a30; --sw-accent:#e9e7f2">
+                        <span class="swatch-preview"><i></i><i></i><i></i></span>Graphite
+                    </button>
+                    <button type="button" class="swatch" data-preset="custom" aria-pressed="false" id="swatch-custom" style="--sw-bg:#141018; --sw-surface:#2c2433; --sw-accent:#ffb84d">
+                        <span class="swatch-preview"><i></i><i></i><i></i></span>Custom
+                    </button>
+                </div>
+
+                <div class="control-row" style="margin-top:1rem">
+                    <label for="accent-picker">Accent color<small>Buttons, highlights and links</small></label>
+                    <input type="color" id="accent-picker" value="#ffb84d">
+                </div>
+                <div class="control-row">
+                    <label for="hue-slider">Surface tint<small>Shifts the background and card colors</small></label>
+                    <input type="range" id="hue-slider" min="0" max="360" value="265">
+                </div>
+                <div class="control-row">
+                    <span class="control-label" id="radius-label">Corners</span>
+                    <div class="segmented" id="radius-group" role="group" aria-labelledby="radius-label">
+                        <button type="button" data-radius="sharp" aria-pressed="false">Sharp</button>
+                        <button type="button" data-radius="soft" aria-pressed="false">Soft</button>
+                        <button type="button" data-radius="round" aria-pressed="false">Round</button>
+                    </div>
+                </div>
+                <div class="control-row">
+                    <span class="control-label">Table felt<small>Color of the game tables</small></span>
+                    <select id="felt-color" class="felt-select">
+                        <option value="theme">Match theme</option>
+                        <option value="green">Classic Green</option>
+                        <option value="red">Deep Red</option>
+                        <option value="blue">Midnight Blue</option>
+                    </select>
+                </div>
+                <div class="control-row">
+                    <span class="control-label">Side menu<small>Show only icons on large screens</small></span>
+                    <button type="button" class="link-reset" id="sidebar-toggle">Compact menu: off</button>
+                </div>
+                <div class="control-row">
+                    <span class="control-label">Reset look<small>Back to the default theme</small></span>
+                    <button type="button" class="link-reset" id="theme-reset">Reset appearance</button>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>Sound and display</h2>
+                <p class="panel-sub">Audio and screen preferences.</p>
+
+                <div class="control-row">
+                    <span class="control-label">Sound</span>
+                    <button id="sound-toggle" class="sound-btn">
+                        <span class="sound-icon">🔊</span>
+                        <span class="sound-label">On</span>
+                    </button>
+                </div>
+
+                <div class="control-row">
+                    <label for="brightness-slider">Brightness</label>
+                    <input type="range" id="brightness-slider" min="50" max="150" value="100">
+                </div>
+
+                <div class="control-row">
+                    <label for="luck-slider">🍀 Luck Multiplier: <span id="luck-value">1</span>x</label>
+                    <input type="range" id="luck-slider" min="1" max="10" value="1">
+                </div>
+            </section>
+
+        </div>
+    </main>
 
     <script>
         // Sound toggle
@@ -79,7 +137,8 @@
         });
 
         function applyBrightness(value) {
-            document.body.style.filter = `brightness(${value}%)`;
+            // Applied to <html>: a filter on <body> would break the fixed menu bars.
+            document.documentElement.style.filter = `brightness(${value}%)`;
         }
 
         // Luck multiplier (non-functional / cosmetic only)
@@ -91,14 +150,97 @@
 
         // Felt color
         const feltSelect = document.getElementById('felt-color');
-        const savedFelt = localStorage.getItem('feltColor') || 'green';
+        const savedFelt = localStorage.getItem('feltColor') || 'theme';
         feltSelect.value = savedFelt;
 
         feltSelect.addEventListener('change', (e) => {
-            document.body.classList.remove('felt-green', 'felt-red', 'felt-blue');
+            document.body.classList.remove('felt-theme', 'felt-green', 'felt-red', 'felt-blue');
             document.body.classList.add('felt-' + e.target.value);
             localStorage.setItem('feltColor', e.target.value);
         });
+
+        // Theme customization (colors, corners, compact menu)
+        (function () {
+            const T = window.CasinoTheme;
+            const swatches = [].slice.call(document.querySelectorAll('.swatch'));
+            const radiusBtns = [].slice.call(document.querySelectorAll('#radius-group button'));
+            const accentPicker = document.getElementById('accent-picker');
+            const hueSlider = document.getElementById('hue-slider');
+            const sidebarBtn = document.getElementById('sidebar-toggle');
+            const customSwatch = document.getElementById('swatch-custom');
+
+            // Reads the colors the current theme really uses, so the controls start in sync.
+            function currentAccentHex() {
+                const probe = document.createElement('span');
+                probe.style.color = 'var(--accent)';
+                probe.style.display = 'none';
+                document.body.appendChild(probe);
+                const rgb = getComputedStyle(probe).color.match(/\d+/g) || [255, 184, 77];
+                probe.remove();
+                return '#' + rgb.slice(0, 3).map(n => ('0' + Number(n).toString(16)).slice(-2)).join('');
+            }
+            function currentHue() {
+                const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h'));
+                return isNaN(v) ? 265 : Math.round(v);
+            }
+
+            function refresh() {
+                const preset = T.read('themePreset', T.DEFAULTS.preset);
+                const radius = T.read('themeRadius', T.DEFAULTS.radius);
+                swatches.forEach(s => s.setAttribute('aria-pressed', String(s.dataset.preset === preset)));
+                radiusBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.radius === radius)));
+                accentPicker.value = currentAccentHex();
+                hueSlider.value = currentHue();
+                customSwatch.style.setProperty('--sw-accent', accentPicker.value);
+                sidebarBtn.textContent = 'Compact menu: ' + (document.documentElement.classList.contains('sb-collapsed') ? 'on' : 'off');
+            }
+
+            // Starting a custom theme from the current look keeps the page from jumping.
+            function enterCustom() {
+                if (T.read('themePreset', T.DEFAULTS.preset) !== 'custom') {
+                    T.write('themeAccent', currentAccentHex());
+                    T.write('themeHue', String(currentHue()));
+                    T.write('themePreset', 'custom');
+                }
+            }
+
+            swatches.forEach(s => s.addEventListener('click', () => {
+                if (s.dataset.preset === 'custom') enterCustom();
+                else T.write('themePreset', s.dataset.preset);
+                T.apply(); refresh();
+            }));
+            accentPicker.addEventListener('input', () => {
+                enterCustom();
+                T.write('themeAccent', accentPicker.value);
+                T.apply();
+                customSwatch.style.setProperty('--sw-accent', accentPicker.value);
+                swatches.forEach(s => s.setAttribute('aria-pressed', String(s.dataset.preset === 'custom')));
+            });
+            hueSlider.addEventListener('input', () => {
+                enterCustom();
+                T.write('themeHue', hueSlider.value);
+                T.apply();
+                swatches.forEach(s => s.setAttribute('aria-pressed', String(s.dataset.preset === 'custom')));
+            });
+            radiusBtns.forEach(b => b.addEventListener('click', () => {
+                T.write('themeRadius', b.dataset.radius);
+                T.apply(); refresh();
+            }));
+            sidebarBtn.addEventListener('click', () => {
+                T.setCollapsed(!document.documentElement.classList.contains('sb-collapsed'));
+                refresh();
+            });
+            document.getElementById('theme-reset').addEventListener('click', () => {
+                ['themePreset', 'themeHue', 'themeAccent', 'themeRadius', 'feltColor'].forEach(k => localStorage.removeItem(k));
+                T.apply();
+                document.body.classList.remove('felt-theme', 'felt-green', 'felt-red', 'felt-blue');
+                document.body.classList.add('felt-theme');
+                feltSelect.value = 'theme';
+                refresh();
+            });
+
+            refresh();
+        })();
     </script>
 </body>
 </html>

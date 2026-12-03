@@ -1,48 +1,138 @@
-<div id="wallet-bar" class="wallet-bar" title="Your balance" hidden>
-    <span class="wallet-coin">🪙</span>
-    <span id="wallet-amount">0.00</span>
-    <button id="wallet-refill" class="wallet-refill" type="button" hidden>Refill</button>
-</div>
+{% comment %}
+  App shell: top bar, side navigation and mobile bottom bar.
+  Included at the top of every page, so the whole site shares one frame.
+  The balance badge (#wallet-bar) and the Wallet helper below are what
+  every game page talks to.
+{% endcomment %}
+<svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5H10v-5.5h4v5.5h4.5V10"/></symbol>
+    <symbol id="i-slots" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M8 9h8l-4.5 7"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="6" width="10" height="14" rx="2" transform="rotate(-10 9 13)"/><rect x="10" y="4" width="10" height="14" rx="2" transform="rotate(10 15 11)"/></symbol>
+    <symbol id="i-spade" viewBox="0 0 24 24"><path d="M12 3c3.3 3.9 7.2 5.8 7.2 9.8a4 4 0 0 1-6.4 3.2c.2 1.5.7 2.9 1.6 4.5H9.6c.9-1.6 1.4-3 1.6-4.5a4 4 0 0 1-6.4-3.2C4.8 8.8 8.700 6.900 12 3z"/></symbol>
+    <symbol id="i-roulette" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3v5.8M12 15.2V21M3 12h5.8M15.2 12H21"/><circle cx="17.600" cy="6.400" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.500 4 8 9l4 11 4-11-1.500-5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.500"/><g fill="currentColor" stroke="none"><circle cx="8.700" cy="8.700" r="1.200"/><circle cx="15.300" cy="8.700" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="8.700" cy="15.300" r="1.200"/><circle cx="15.300" cy="15.300" r="1.200"/></g></symbol>
+    <symbol id="i-plinko" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="4.500" r="1.300"/><circle cx="8.500" cy="9.500" r="1.300"/><circle cx="15.500" cy="9.500" r="1.300"/><circle cx="5" cy="14.500" r="1.300"/><circle cx="12" cy="14.500" r="1.300"/><circle cx="19" cy="14.500" r="1.300"/></g><path d="M3.500 20h17M8.500 20v-2M15.500 20v-2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.500"/><path d="M5 20c.8-3.600 3.500-5.500 7-5.500s6.200 1.900 7 5.500"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.200"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5.500A1.500 1.500 0 0 0 4 5.500v13A1.500 1.500 0 0 0 5.500 20H10"/><path d="m15 8 4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-login" viewBox="0 0 24 24"><path d="M14 4h4.500A1.500 1.500 0 0 1 20 5.500v13a1.500 1.500 0 0 1-1.500 1.500H14"/><path d="m10 8 4 4-4 4M14 12H4"/></symbol>
+</svg>
 
-<style>
-    .wallet-bar {
-        position: fixed;
-        top: 12px;
-        left: 14px;
-        z-index: 1000;
-        display: flex;
-        align-items: center;
-        gap: 0.45rem;
-        padding: 0.4rem 0.9rem;
-        border-radius: 999px;
-        background: rgba(0, 0, 0, 0.7);
-        border: 2px solid gold;
-        color: #fff;
-        font-family: 'Georgia', serif;
-        font-size: 1rem;
-        font-weight: bold;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-    }
-    .wallet-bar[hidden] { display: none; }
-    .wallet-refill {
-        font: inherit;
-        font-size: 0.85rem;
-        padding: 0.15rem 0.7rem;
-        border-radius: 999px;
-        border: 1px solid gold;
-        background: gold;
-        color: #1a1209;
-        cursor: pointer;
-    }
-    .wallet-refill:hover:not(:disabled) { background: #ffe14d; }
-    .wallet-refill:disabled { opacity: 0.5; cursor: wait; }
-    .wallet-refill[hidden] { display: none; }
-    @keyframes wallet-gain {
-        0%   { box-shadow: 0 0 0 0 rgba(80, 255, 120, 0.9); }
-        100% { box-shadow: 0 0 0 18px rgba(80, 255, 120, 0); }
-    }
-    .wallet-bar.gain { animation: wallet-gain 0.9s ease-out; }
-</style>
+<header class="topbar">
+    <button type="button" class="icon-btn" id="nav-toggle" aria-label="Toggle menu" aria-controls="sidenav" aria-expanded="false">
+        <svg class="ico"><use href="#i-menu"/></svg>
+    </button>
+    <a href="/" class="brand">
+        <span class="brand-mark"><svg class="ico"><use href="#i-spade"/></svg></span>
+        <span class="brand-name">Online Casino</span>
+    </a>
+    <div class="topbar-gap"></div>
+
+    <div id="wallet-bar" class="wallet-bar" title="Your balance" hidden>
+        <span class="wallet-coin"><svg class="ico"><use href="#i-coin"/></svg></span>
+        <span id="wallet-amount">0.00</span>
+        <button id="wallet-refill" class="wallet-refill" type="button" hidden>Refill</button>
+    </div>
+
+    {% if user.is_authenticated %}
+    <a href="/accounts/" class="user-chip" title="Account">
+        <svg class="ico"><use href="#i-user"/></svg><span>{{ user.username }}</span>
+    </a>
+    {% else %}
+    <a href="/accounts/login/" class="btn btn-ghost btn-sm">Log in</a>
+    <a href="/accounts/signup/" class="btn btn-sm">Sign up</a>
+    {% endif %}
+</header>
+
+<nav class="sidenav" id="sidenav" aria-label="Main">
+    <div class="group">
+        <a href="/" title="Home"><svg class="ico"><use href="#i-home"/></svg><span class="label">Home</span></a>
+    </div>
+    <div class="group">
+        <div class="group-title">Slots</div>
+        <a href="/casino/slots/classic/" title="Classic Slots"><svg class="ico"><use href="#i-slots"/></svg><span class="label">Classic Slots</span></a>
+        <a href="/casino/slots/fruit/" title="Fruit Slots"><svg class="ico"><use href="#i-slots"/></svg><span class="label">Fruit Slots</span></a>
+        <a href="/casino/slots/jackpot/" title="Mega Jackpot Slots"><svg class="ico"><use href="#i-slots"/></svg><span class="label">Mega Jackpot Slots</span></a>
+        <a href="/casino/dashboard/" title="Multi-Slot Dashboard"><svg class="ico"><use href="#i-grid"/></svg><span class="label">Multi-Slot Dashboard</span></a>
+    </div>
+    <div class="group">
+        <div class="group-title">Table games</div>
+        <a href="/casino/blackjack/" title="Blackjack"><svg class="ico"><use href="#i-cards"/></svg><span class="label">Blackjack</span></a>
+        <a href="/casino/poker/" title="Poker"><svg class="ico"><use href="#i-spade"/></svg><span class="label">Poker</span></a>
+        <a href="/casino/roulette/" title="Roulette"><svg class="ico"><use href="#i-roulette"/></svg><span class="label">Roulette</span></a>
+        <a href="/casino/baccarat/" title="Baccarat"><svg class="ico"><use href="#i-gem"/></svg><span class="label">Baccarat</span></a>
+        <a href="/casino/craps/" title="Craps"><svg class="ico"><use href="#i-dice"/></svg><span class="label">Craps</span></a>
+    </div>
+    <div class="group">
+        <div class="group-title">Originals</div>
+        <a href="/casino/plinko/" title="Plinko"><svg class="ico"><use href="#i-plinko"/></svg><span class="label">Plinko</span></a>
+    </div>
+    <div class="group nav-foot">
+        <a href="/accounts/" title="Account"><svg class="ico"><use href="#i-user"/></svg><span class="label">Account</span></a>
+        <a href="/settings/" title="Settings"><svg class="ico"><use href="#i-sliders"/></svg><span class="label">Settings</span></a>
+        {% if user.is_authenticated %}
+        <a href="/accounts/logout/" title="Log out"><svg class="ico"><use href="#i-logout"/></svg><span class="label">Log out</span></a>
+        {% else %}
+        <a href="/accounts/login/" title="Log in"><svg class="ico"><use href="#i-login"/></svg><span class="label">Log in</span></a>
+        {% endif %}
+    </div>
+</nav>
+<div class="scrim" id="nav-scrim"></div>
+
+<nav class="bottomnav" aria-label="Quick navigation">
+    <button type="button" id="nav-open-mobile"><svg class="ico"><use href="#i-menu"/></svg>Menu</button>
+    <a href="/"><svg class="ico"><use href="#i-home"/></svg>Games</a>
+    <a href="/accounts/"><svg class="ico"><use href="#i-user"/></svg>Account</a>
+    <a href="/settings/"><svg class="ico"><use href="#i-sliders"/></svg>Settings</a>
+</nav>
+
+<script>
+    // Side navigation: collapses on desktop, slides in as a drawer on mobile.
+    (function () {
+        var root = document.documentElement;
+        var toggle = document.getElementById('nav-toggle');
+        var mobileToggle = document.getElementById('nav-open-mobile');
+        var scrim = document.getElementById('nav-scrim');
+        var isMobile = function () { return window.matchMedia('(max-width: 900px)').matches; };
+
+        function setOpen(open) {
+            root.classList.toggle('nav-open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        toggle.addEventListener('click', function () {
+            if (isMobile()) {
+                setOpen(!root.classList.contains('nav-open'));
+            } else {
+                var collapsed = !root.classList.contains('sb-collapsed');
+                if (window.CasinoTheme) window.CasinoTheme.setCollapsed(collapsed);
+                else root.classList.toggle('sb-collapsed', collapsed);
+            }
+        });
+        mobileToggle.addEventListener('click', function () { setOpen(!root.classList.contains('nav-open')); });
+        scrim.addEventListener('click', function () { setOpen(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+        window.addEventListener('resize', function () { if (!isMobile()) setOpen(false); });
+
+        // Mark the link of the page we are on.
+        var path = location.pathname;
+        function mark(links) {
+            var best = null;
+            links.forEach(function (a) {
+                var href = a.getAttribute('href');
+                var hit = href === '/' ? path === '/' : (href === '/accounts/' || href === '/settings/') ? path === href : path.indexOf(href) === 0;
+                if (hit && (!best || href.length > best.getAttribute('href').length)) best = a;
+            });
+            if (best) best.setAttribute('aria-current', 'page');
+        }
+        mark([].slice.call(document.querySelectorAll('#sidenav a[href]')));
+        mark([].slice.call(document.querySelectorAll('.bottomnav a[href]')));
+    })();
+</script>
 
 <script>
     // Shared helper for all games. Usage:
