@@ -3,61 +3,42 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Baccarat - Online Casino</title>
     <link rel="stylesheet" href="{% static 'pages/style.css' %}">
     <script src="{% static 'pages/theme.js' %}"></script>
     <style>
         body {
-            font-family: 'Georgia', serif;
-            background: radial-gradient(ellipse at center, #1a1a1a 0%, #000 100%);
-            color: white;
-            margin: 0;
-            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 1rem;
+            padding: 1.25rem;
         }
         .table-felt {
             position: relative;
-            background:
-                radial-gradient(ellipse at center, #12803f 0%, #0a5128 55%, #063319 100%);
-            border: 14px solid #5c3a1e;
-            border-radius: 50% / 22%;
             width: 100%;
             max-width: 980px;
-            padding: 2.5rem 3rem 2rem;
-            box-sizing: border-box;
+            padding: 2.2rem clamp(1rem, 3vw, 2.6rem) 1.8rem;
+            text-align: center;
+            background: radial-gradient(ellipse at 50% 28%, var(--felt-1) 0%, var(--felt-2) 58%, var(--felt-3) 100%);
+            border: 1px solid var(--rail);
+            border-radius: 36px;
             box-shadow:
-                inset 0 0 80px rgba(0,0,0,0.65),
-                0 0 0 3px #8a5a2b,
-                0 0 40px rgba(0,0,0,0.9);
-        }
-        /* Thin gold inlay line inside the felt, like a real table. */
-        .table-felt::before {
-            content: "";
-            position: absolute;
-            inset: 14px;
-            border: 2px solid rgba(212, 175, 55, 0.45);
-            border-radius: 50% / 22%;
-            pointer-events: none;
+                inset 0 0 0 7px var(--rail),
+                inset 0 0 0 8px var(--accent-line),
+                inset 0 0 90px rgba(0, 0, 0, 0.45),
+                0 30px 60px -30px rgba(0, 0, 0, 0.8);
         }
         h1 {
             text-align: center;
-            margin: 0 0 1.2rem 0;
-            font-size: 2.2rem;
-            letter-spacing: 8px;
-            text-transform: uppercase;
-            background: linear-gradient(180deg, #fff3b0, #d4af37 60%, #9a7414);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            text-shadow: none;
+            margin: 0 0 1.3rem 0;
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            color: var(--text);
         }
         .hands-row {
             display: flex;
             justify-content: center;
-            gap: 2rem;
+            gap: 1.5rem;
             flex-wrap: wrap;
             margin-bottom: 1.2rem;
         }
@@ -65,42 +46,40 @@
             flex: 1 1 280px;
             max-width: 340px;
             min-height: 190px;
-            background: rgba(0,0,0,0.22);
-            border: 2px solid rgba(212,175,55,0.35);
-            border-radius: 16px;
-            padding: 0.8rem;
+            background: rgba(0, 0, 0, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius);
+            padding: 0.9rem;
             text-align: center;
             transition: box-shadow 0.3s, border-color 0.3s;
         }
-        .hand-zone.player-zone { border-top: 4px solid #3b82f6; }
-        .hand-zone.banker-zone { border-top: 4px solid #e04848; }
+        .hand-zone.player-zone { border-top: 4px solid #4b8dff; }
+        .hand-zone.banker-zone { border-top: 4px solid #ef5560; }
         .hand-zone.winner {
-            border-color: gold;
-            box-shadow: 0 0 22px gold;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), 0 0 30px color-mix(in srgb, var(--accent) 50%, transparent);
         }
         .zone-header {
             display: flex;
             justify-content: center;
             align-items: center;
             gap: 0.7rem;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.7rem;
         }
         .zone-label {
-            font-size: 0.95rem;
-            color: #f0d77a;
-            text-transform: uppercase;
-            letter-spacing: 3px;
+            font: 700 1rem var(--font-display);
+            color: var(--text);
         }
         .total-badge {
             width: 2.2rem;
             height: 2.2rem;
             border-radius: 50%;
-            border: 2px solid gold;
-            background: rgba(0,0,0,0.45);
+            border: 2px solid var(--accent);
+            background: rgba(0, 0, 0, 0.45);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
+            font-weight: 700;
             font-size: 1.1rem;
             color: #fff;
             visibility: hidden;
@@ -135,64 +114,61 @@
             }
         }
         .card {
-            background: linear-gradient(145deg, #ffffff, #e8e8e8);
-            color: #111;
+            background: linear-gradient(160deg, #ffffff, #eceaf2);
+            color: #17131f;
             width: 3rem;
             height: 4.3rem;
-            border-radius: 6px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
-            font-weight: bold;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
-            border: 1px solid #ccc;
+            font: 700 1.1rem var(--font-display);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(0, 0, 0, 0.12);
             animation: deal-in 0.35s ease-out backwards;
         }
-        .card.red { color: #c0392b; }
+        .card.red { color: #c8283c; }
 
         .bet-row {
             display: flex;
             justify-content: center;
-            gap: 1.4rem;
+            gap: 1.2rem;
             flex-wrap: wrap;
-            margin: 1.4rem 0 1rem;
+            margin: 1.5rem 0 1rem;
         }
         .bet-spot {
             position: relative;
             width: 150px;
             padding: 0.9rem 0.5rem;
-            background: rgba(0,0,0,0.2);
-            border: 2px solid rgba(212,175,55,0.5);
-            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: var(--radius);
             text-align: center;
             cursor: pointer;
-            color: #f0d77a;
+            color: var(--text);
             font-family: inherit;
-            transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+            transition: background 0.2s, box-shadow 0.2s, transform 0.15s, border-color 0.2s;
         }
-        .bet-spot:hover { transform: translateY(-2px); }
+        .bet-spot:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.4); }
         .bet-spot .spot-name {
             display: block;
-            font-size: 1.05rem;
-            letter-spacing: 2px;
-            text-transform: uppercase;
+            font: 700 1.05rem var(--font-display);
         }
         .bet-spot .spot-odds {
             display: block;
-            font-size: 0.75rem;
+            font-size: 0.78rem;
             opacity: 0.8;
             margin-top: 0.2rem;
         }
         .bet-spot.selected {
-            background: rgba(212,175,55,0.18);
-            border-color: gold;
-            box-shadow: 0 0 14px rgba(255,215,0,0.55);
+            background: color-mix(in srgb, var(--accent) 16%, rgba(0, 0, 0, 0.24));
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 40%, transparent);
             color: #fff;
         }
         .bet-spot.win-flash {
-            box-shadow: 0 0 26px gold;
-            border-color: gold;
+            box-shadow: 0 0 0 2px var(--accent), 0 0 34px color-mix(in srgb, var(--accent) 65%, transparent);
+            border-color: var(--accent);
         }
         .chip {
             position: absolute;
@@ -201,15 +177,15 @@
             width: 2.7rem;
             height: 2.7rem;
             border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #ea5b5b, #a01919);
-            border: 3px dashed rgba(255,255,255,0.85);
+            background: radial-gradient(circle at 30% 30%, #ef5560, #a01d2b);
+            border: 3px dashed rgba(255, 255, 255, 0.85);
             display: none;
             align-items: center;
             justify-content: center;
             font-size: 0.8rem;
-            font-weight: bold;
+            font-weight: 700;
             color: #fff;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
         }
         .bet-spot.selected .chip { display: flex; }
         .locked .bet-spot { pointer-events: none; opacity: 0.85; }
@@ -221,34 +197,31 @@
         }
         #result-message {
             text-align: center;
-            font-size: 1.15rem;
+            font: 700 1.15rem var(--font-display);
             min-height: 3.2rem;
             margin: 0.6rem 0;
-            color: gold;
-            text-shadow: 0 0 8px rgba(255,215,0,0.4);
+            color: var(--accent-hi);
         }
         #result-message.show { animation: result-pop 0.4s ease-out; }
 
         .controls { text-align: center; }
         button.action {
-            background: linear-gradient(145deg, #d4af37, #b8860b);
-            color: #111;
-            border: none;
-            padding: 0.65rem 1.8rem;
-            border-radius: 8px;
-            font-size: 1.05rem;
-            font-weight: bold;
+            background: var(--accent);
+            color: var(--accent-ink);
+            border: 0;
+            padding: 0.7rem 1.8rem;
+            border-radius: var(--radius-sm);
+            font: 700 1.05rem var(--font-ui);
             cursor: pointer;
             margin-left: 0.5rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
         }
-        button.action:hover { filter: brightness(1.1); }
+        button.action:hover { filter: brightness(1.08); }
         button.action:disabled { opacity: 0.4; cursor: not-allowed; }
         input#bet-input {
-            width: 4.5rem;
-            padding: 0.45rem;
-            border-radius: 6px;
-            border: none;
+            width: 5rem;
+            padding: 0.55rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.35);
             text-align: center;
             font-size: 1rem;
         }
@@ -267,22 +240,28 @@
             height: 1.5rem;
             border-radius: 50%;
             font-size: 0.7rem;
-            font-weight: bold;
+            font-weight: 700;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid rgba(255,255,255,0.6);
+            border: 1px solid rgba(255, 255, 255, 0.6);
         }
-        .bead.player { background: #2f6fdb; }
-        .bead.banker { background: #c0392b; }
+        .bead.player { background: #3a79e6; }
+        .bead.banker { background: #d6404c; }
         .bead.tie { background: #2e9e4f; }
 
         .home-link {
             display: block;
             text-align: center;
-            margin-top: 1.2rem;
-            color: gold;
+            margin-top: 1.3rem;
+            color: rgba(255, 255, 255, 0.7);
             text-decoration: none;
+            font-size: 0.92rem;
+        }
+        .home-link:hover { color: #fff; }
+        @media (max-width: 600px) {
+            .table-felt { border-radius: 24px; }
+            .bet-spot { width: 130px; }
         }
     </style>
 </head>

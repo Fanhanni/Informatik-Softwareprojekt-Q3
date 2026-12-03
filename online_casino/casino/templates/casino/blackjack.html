@@ -3,47 +3,48 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Blackjack - Online Casino</title>
     <link rel="stylesheet" href="{% static 'pages/style.css' %}">
     <script src="{% static 'pages/theme.js' %}"></script>
     <style>
         body {
-            font-family: 'Georgia', serif;
-            color: white;
-            margin: 0;
-            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 1rem;
+            padding: 1.25rem;
         }
         .table-felt {
-            background: radial-gradient(ellipse at center, #0d5c2e 0%, #073a1c 80%);
-            border: 10px solid #5c3a1e;
-            border-radius: 50% / 25%;
+            position: relative;
             width: 100%;
-            max-width: 950px;
-            min-height: 650px;
-            padding: 2.5rem 2rem;
-            box-shadow: inset 0 0 60px rgba(0,0,0,0.6), 0 0 30px rgba(0,0,0,0.8);
+            max-width: 960px;
+            min-height: 640px;
+            padding: 2rem clamp(1rem, 3vw, 2.5rem) 1.6rem;
+            text-align: center;
+            background: radial-gradient(ellipse at 50% 30%, var(--felt-1) 0%, var(--felt-2) 58%, var(--felt-3) 100%);
+            border: 1px solid var(--rail);
+            border-radius: 36px;
+            box-shadow:
+                inset 0 0 0 7px var(--rail),
+                inset 0 0 0 8px var(--accent-line),
+                inset 0 0 90px rgba(0, 0, 0, 0.45),
+                0 30px 60px -30px rgba(0, 0, 0, 0.8);
         }
         h1 {
             text-align: center;
-            color: gold;
-            text-shadow: 0 0 10px rgba(255,215,0,0.5);
-            margin-top: 0;
-            letter-spacing: 2px;
+            margin: 0 0 1.4rem;
+            font-size: clamp(1.4rem, 3vw, 1.9rem);
+            color: var(--text);
         }
         .dealer-area {
             text-align: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
         }
         .seat-label {
             font-size: 0.85rem;
-            color: #d4af37;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 0.3rem;
+            font-weight: 600;
+            color: var(--accent-hi);
+            margin-bottom: 0.4rem;
         }
         .cards {
             display: flex;
@@ -67,25 +68,25 @@
             }
         }
         .card {
-            background: linear-gradient(145deg, #ffffff, #e8e8e8);
-            color: #111;
-            width: 2.8rem;
-            height: 4rem;
-            border-radius: 6px;
+            background: linear-gradient(160deg, #ffffff, #eceaf2);
+            color: #17131f;
+            width: 2.9rem;
+            height: 4.1rem;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
-            font-weight: bold;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
-            border: 1px solid #ccc;
+            font: 700 1.05rem var(--font-display);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(0, 0, 0, 0.12);
             animation: deal-in 0.35s ease-out backwards;
         }
-        .card.red { color: #c0392b; }
+        .card.red { color: #c8283c; }
         .total {
             font-size: 0.85rem;
-            color: #ddd;
-            margin-top: 0.3rem;
+            color: rgba(255, 255, 255, 0.82);
+            margin-top: 0.4rem;
+            font-variant-numeric: tabular-nums;
         }
         .seats-row {
             display: flex;
@@ -96,14 +97,14 @@
             margin-bottom: 1.5rem;
         }
         .seat {
-            background: rgba(0,0,0,0.25);
-            border: 1px solid rgba(212,175,55,0.4);
-            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius);
             padding: 0.8rem;
             min-width: 140px;
             text-align: center;
         }
-        .seat.cpu-seat .seat-label { color: #aaa; }
+        .seat.cpu-seat .seat-label { color: var(--text-dim); }
         .player-hands-row {
             display: flex;
             justify-content: center;
@@ -112,12 +113,13 @@
             margin-bottom: 1rem;
         }
         .seat.player-seat {
-            border-color: gold;
-            background: rgba(212,175,55,0.08);
+            border-color: var(--accent-line);
+            background: color-mix(in srgb, var(--accent) 10%, rgba(0, 0, 0, 0.24));
             min-width: 160px;
         }
         .seat.player-seat.active-hand {
-            box-shadow: 0 0 12px gold;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent);
         }
         @keyframes result-pop {
             0% { transform: scale(0.8); opacity: 0; }
@@ -126,11 +128,10 @@
         }
         #result-message {
             text-align: center;
-            font-size: 1.2rem;
+            font: 700 1.2rem var(--font-display);
             min-height: 1.8rem;
             margin: 1rem 0;
-            color: gold;
-            text-shadow: 0 0 8px rgba(255,215,0,0.4);
+            color: var(--accent-hi);
         }
         #result-message.show {
             animation: result-pop 0.4s ease-out;
@@ -138,28 +139,31 @@
         .controls {
             text-align: center;
         }
-        button {
-            background: linear-gradient(145deg, #d4af37, #b8860b);
-            color: #111;
-            border: none;
-            padding: 0.6rem 1.4rem;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: bold;
+        .controls button {
+            background: var(--accent);
+            color: var(--accent-ink);
+            border: 0;
+            padding: 0.65rem 1.5rem;
+            border-radius: var(--radius-sm);
+            font: 700 1rem var(--font-ui);
             cursor: pointer;
             margin: 0 0.3rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
         }
-        button:hover { filter: brightness(1.1); }
-        button:disabled {
+        .controls button:hover { filter: brightness(1.08); }
+        .controls button:disabled {
             opacity: 0.4;
             cursor: not-allowed;
         }
+        #stand-button {
+            background: rgba(0, 0, 0, 0.35);
+            color: var(--text);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+        }
         input#bet-input {
-            width: 4rem;
-            padding: 0.4rem;
-            border-radius: 6px;
-            border: none;
+            width: 5rem;
+            padding: 0.55rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.35);
             text-align: center;
             font-size: 1rem;
         }
@@ -167,8 +171,14 @@
             display: block;
             text-align: center;
             margin-top: 1.5rem;
-            color: gold;
+            color: rgba(255, 255, 255, 0.7);
             text-decoration: none;
+            font-size: 0.92rem;
+        }
+        .home-link:hover { color: #fff; }
+        @media (max-width: 600px) {
+            .table-felt { border-radius: 24px; min-height: 0; }
+            .card { width: 2.5rem; height: 3.6rem; }
         }
     </style>
 </head>

@@ -1,30 +1,33 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Poker</title>
   <link rel="stylesheet" href="{% static 'pages/style.css' %}">
   <script src="{% static 'pages/theme.js' %}"></script>
   <style>
-    body { margin:0; min-height:100vh; font-family:Georgia,serif; color:#f5d142;
-           background:radial-gradient(circle at center,#0b3d26,#05200f); text-align:center; }
-    a { color:#ffd700; }
-    .home { position:absolute; top:20px; right:70px; border:1px solid #ffd700; border-radius:10px;
-            padding:8px 16px; text-decoration:none; font-weight:bold; }
-    h1 { padding-top:70px; font-size:2.6em; }
-    button, select { font-family:inherit; padding:8px 16px; margin:6px; border-radius:6px; }
-    button { background:#0b3d26; color:#ffd700; border:1px solid #ffd700; cursor:pointer; }
-  </style>
+    body { min-height: var(--stage-h); display: grid; place-items: center; padding: 1.5rem 1rem 3rem; }
+    .lobby-card { width: min(100%, 520px); padding: clamp(1.4rem, 4vw, 2.2rem); text-align: center;
+                  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+    .lobby-card h1 { margin: 0 0 1rem; font-size: 2rem; }
+    .lobby-card p { margin: 0 0 1rem; color: var(--text-dim); }
+    .lobby-card form { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center; }
+    .lobby-card label { color: var(--text); font-weight: 600; }
+    .poker-select { font-family: inherit; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm); margin-left: 0.4rem; }
+    .poker-button { font: 700 1rem var(--font-ui); padding: 0.7rem 1.5rem; border-radius: var(--radius-sm);
+                    background: var(--accent); color: var(--accent-ink); border: 0; cursor: pointer; }
+    .poker-button:hover { filter: brightness(1.08); }
+    .lobby-msg { color: var(--text); }
+</style>
 </head>
 <body>
   {% include "pages/_wallet_bar.html" %}
-  <a class="home" href="{% url 'home' %}">&larr; Home</a>
+  <div class="lobby-card">
   <h1>Poker</h1>
-  <p>Your balance: {{ balance }}</p>
-  {% for m in messages %}<p><strong>{{ m }}</strong></p>{% endfor %}
 
-  {% for m in messages %}<p style="color:#fff">{{ m }}</p>{% endfor %}
+  {% for m in messages %}<p class="lobby-msg">{{ m }}</p>{% endfor %}
 
   {% for t in tables %}
     <p>You have a game running.</p>
@@ -42,10 +45,10 @@
           <option value="5">5</option>
         </select>
       </label>
-      <label>Chips: <input type="number" name="chips" value="1000" min="100" max="100000" step="100"></label>
       <button class="poker-button">Start game</button>
     </form>
   {% endfor %}
+  </div>
 {% include 'casino/info_popup.html' with game='poker' %}
 </body>
 </html>

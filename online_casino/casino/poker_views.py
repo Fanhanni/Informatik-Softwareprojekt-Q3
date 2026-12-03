@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from pages.wallet import InsufficientFunds, credit, debit, get_balance
+from pages.wallet import InsufficientFunds, credit, debit
 
 from .models import PokerTable, PokerSeat
 from . import poker_logic as engine
@@ -21,8 +21,7 @@ def _my_table(request, table_id, lock=False):
 @login_required(login_url=LOGIN)
 def poker_lobby(request):
     return render(request, "casino/poker_lobby.html",
-                  {"tables": PokerTable.objects.filter(owner=request.user),
-                   "balance": get_balance(request.user)})
+                  {"tables": PokerTable.objects.filter(owner=request.user)})
 
 
 @login_required(login_url=LOGIN)
@@ -57,34 +56,28 @@ def poker_state(request, table_id):
 @login_required(login_url=LOGIN)
 @require_POST
 def poker_play_bots(request):
-    """Create (or resume) the user's private table with bots.
-    The player's chips are bought from the wallet; the bots' chips are free."""
+    """Create (or resume) the user's private table with bots."""
     try:
         n_bots = max(1, min(5, int(request.POST.get("bots", 3))))
     except ValueError:
         n_bots = 3
-    try:
-        chips = max(100, min(100000, int(request.POST.get("chips", 1000))))
-    except ValueError:
-        chips = 1000
-    small = max(1, chips // 40)
-    try:
-        with transaction.atomic():
-            table = PokerTable.objects.select_for_update().filter(owner=request.user).first()
-            if table is None:
-                debit(request.user, chips)          # buy-in, raises InsufficientFunds
-                table = PokerTable.objects.create(
-                    name=f"{request.user.username}'s table", owner=request.user,
-                    min_buy_in=chips, small_blind=small, big_blind=small * 2)
-                PokerSeat.objects.create(table=table, user=request.user,
-                                         position=0, stack=chips)
-                for i in range(n_bots):
-                    PokerSeat.objects.create(table=table, user=None, bot_name=f"Bot {i + 1}",
-                                             position=i + 1, stack=chips)
-    except InsufficientFunds:
-        messages.error(request, f"Not enough balance for {chips} chips. "
-                                f"Your balance is {get_balance(request.user)}.")
-        return redirect("poker_lobby")
+    with transaction.atomic():
+        table = PokerTable.objects.filter(owner=request.user).first()
+        if table is None:
+            table = PokerTable(name=f"{request.user.username}'s table", owner=request.user)
+            # The buy-in comes out of the player's wallet; the bots' chips are free.
+            try:
+                debit(request.user, table.min_buy_in)
+            except InsufficientFunds:
+                messages.error(request, f"You need a balance of at least {table.min_buy_in} "
+                                        "to buy in. Use the Refill button if you are low.")
+                return redirect("poker_lobby")
+            table.save()
+            PokerSeat.objects.create(table=table, user=request.user,
+                                     position=0, stack=table.min_buy_in)
+            for i in range(n_bots):
+                PokerSeat.objects.create(table=table, user=None, bot_name=f"Bot {i + 1}",
+                                         position=i + 1, stack=table.min_buy_in)
     return redirect("poker_table", table_id=table.pk)
 
 

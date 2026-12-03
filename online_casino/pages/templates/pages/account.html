@@ -3,38 +3,41 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Account - Online Casino</title>
     <link rel="stylesheet" href="{% static 'pages/style.css' %}">
     <script src="{% static 'pages/theme.js' %}"></script>
 </head>
 <body>
-    <a href="/" class="account-link">← Home</a>
-    <div class="container">
-        <h1>👤 {{ request.user.username }}</h1>
+    {% include "pages/_wallet_bar.html" %}
+
+    <main class="app-main">
+        <div class="page-head">
+            <h1>{{ request.user.username }}</h1>
+        </div>
 
         {% if profile %}
-        <div class="game-list">
-            <div class="game-card settings-card">
-                <span class="game-name">🪙 Balance: {{ balance|floatformat:2 }}</span>
+        <section class="balance-card">
+            <div>
+                <p class="label">Balance</p>
+                <p class="amount">{{ balance|floatformat:2 }}</p>
             </div>
-            <div class="game-card settings-card">
-                <span class="game-name">Name: {{ profile.user.first_name }} {{ profile.user.last_name }}</span>
-            </div>
-            <div class="game-card settings-card">
-                <span class="game-name">Email: {{ profile.user.email }}</span>
-            </div>
-            <div class="game-card settings-card">
-                <span class="game-name">Birthday: {{ profile.date_of_birth }}</span>
-            </div>
-            <div class="game-card settings-card">
-                <span class="game-name">Phone: {{ profile.phone_number }}</span>
-            </div>
-        </div>
+        </section>
+
+        <dl class="details">
+            <div><dt>Name</dt><dd>{{ profile.user.first_name }} {{ profile.user.last_name }}</dd></div>
+            <div><dt>Email</dt><dd>{{ profile.user.email }}</dd></div>
+            <div><dt>Birthday</dt><dd>{{ profile.date_of_birth }}</dd></div>
+            <div><dt>Phone</dt><dd>{{ profile.phone_number }}</dd></div>
+        </dl>
         {% else %}
-        <p class="subtitle">No profile details on file for this account.</p>
+        <p class="empty-note">No profile details on file for this account.</p>
         {% endif %}
 
-        <a href="/accounts/logout/" class="settings-link">Log Out</a>
-    </div>
+        <div class="account-actions">
+            <a href="/settings/" class="btn btn-ghost">Settings</a>
+            <a href="/accounts/logout/" class="btn btn-ghost">Log Out</a>
+        </div>
+    </main>
 </body>
 </html>
