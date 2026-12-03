@@ -222,11 +222,11 @@
                 const msg = document.getElementById('result-message');
                 if (data.bonus_played) {
                     msg.textContent = data.win
-                        ? `🎉 Bonus hit: ${data.bonus_symbol} → won ${data.win_amount.toFixed(2)}!`
+                        ? `🎉 Bonus hit: ${data.bonus_symbol} → won ${data.win_amount}!`
                         : `Bonus reel: ${data.bonus_symbol} — no win this time.`;
                 } else {
                     msg.textContent = data.win
-                        ? `🎉 You won ${data.win_amount.toFixed(2)}!`
+                        ? `🎉 You won ${data.win_amount}!`
                         : `No win — try again.`;
                 }
 
