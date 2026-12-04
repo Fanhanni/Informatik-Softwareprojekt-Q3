@@ -1,68 +1,124 @@
-# Beschreibung
+# Online Casino
 
-Dies ist ein Softwareprojekt, was python und django verwendet. Dieses Projekt erstellt eine Online Casino Website, auf der einzelne User sich anmelden und dann auf verschiedene beliebte Casinospiele virtuelles Geld einsetzen können.
-# Linksammlung
+Softwareprojekt mit Python und Django. Das Projekt ist eine Online-Casino-Website: Nutzer registrieren sich und setzen virtuelles Geld bei verschiedenen beliebten Casinospielen ein.
 
-Roulette simulator: https://www.roulettesimulator.net/de/  
-Überblick zu beliebten Casinospielen: https://www.winstar.com/blog/top-10-most-popular-games-at-the-casino/   
-Software Beispiel auf Github: https://github.com/GizzZmo/Cassanova  
-Cheat Sheet für Git commands: file:///H:/Downloads/SWTM-2088_Atlassian-Git-Cheatsheet.pdf  
-Django W3 Schools: https://www.w3schools.com/django/django_intro.php  
-Django Youtube tutorial: https://www.youtube.com/watch?v=nGIg40xs9e4 Django cheat sheet: https://dev.to/ericchapman/my-beloved-django-cheat-sheet-2056  
-Inspo for profile database: https://reintech.io/blog/implementing-profiles-in-django-tutorial , https://learndjango.com/tutorials/django-userprofile-model  
+## Inhalt
 
-Links for info pages:  
-Slot machines: https://www.cachecreek.com/how-to-play-slots   
-Poker: https://upswingpoker.com/poker-rules/   
-Blackjack: https://www.spielbanken-bayern.de/spielinfos/spielregeln/black-jack  
-Craps: https://www.potawatomi.com/blog/how-play-craps-in-depth-guide-dice-game  
-Roulette: https://www.riverwind.com/blog/how-is-roulette-played-a-quick-guide-for-beginners/   
-Baccarat: https://www.venetianlasvegas.com/resort/casino/table-games/how-to-play-baccarat.html 
+- [Setup](#setup)
+- [Server starten](#server-starten)
+- [Admin-Zugang](#admin-zugang)
+- [Git-Workflow](#git-workflow)
+- [Troubleshooting](#troubleshooting)
+- [Links](#links)
 
-# Startup
-1. cd online_casino
-2. python manage.py makemigrations
-3. python manage.py migrate
+## Setup
 
-# Admin
+```bash
+cd online_casino
+pip install -r requirements.txt
+python manage.py migrate
+```
 
-For auto creation of admin to work you must migrate To create an admin, run the following in the terminal:
+`python manage.py makemigrations` ist nur nötig, wenn ihr Models geändert habt. Die erzeugten Migrationsdateien werden mit committet.
 
-    Create a superuser:
+## Server starten
 
+```bash
+python manage.py runserver
+```
+
+Wenn der Port belegt ist, einen anderen verwenden:
+
+```bash
+python manage.py runserver 7000
+```
+
+## Admin-Zugang
+
+Vorher müssen die Migrationen ausgeführt sein (`python manage.py migrate`).
+
+1. Superuser anlegen. Benutzername, E-Mail und Passwort werden abgefragt:
+
+   ```bash
    python manage.py createsuperuser
+   ```
 
-    Enter the username, email, and password when prompted.
-    Start the server:
+2. Server starten (siehe oben).
+3. `/admin/` an die lokale Server-URL anhängen und mit den Superuser-Daten einloggen.
 
-   python manage.py runserver
+## Git-Workflow
 
-    Append /admin/ to the local server link.
-    Log in using your superuser credentials.
+### Änderungen aus `main` in den eigenen Branch holen (Merge-Konflikte beheben)
 
-# Merge Konflikte beheben (rebasing)
-
-git checkout
+```bash
+git checkout <dein-branch>
 git fetch origin
 git merge origin/main
-# Auf Main Branch Mergen
+```
 
-git checkout main git merge (Branch where changes were committed) git push
-# Benno Befehl to run file:
+Konflikte in den markierten Dateien lösen, dann `git add <datei>` und `git commit`.
 
-cd online_casino python manage.py runserver (wenn der port belegt ist: python manage.py runserver 7000)
-# fix 404 error:
+### Branch in `main` mergen
 
-open second terminal and type: curl -I http://localhost:8000/admin/
+```bash
+git checkout main
+git pull
+git merge <branch-mit-den-änderungen>
+git push
+```
 
-# How to create Profiles for preexisting Users that don't have a profile yet:
-python manage.py shell  
+## Troubleshooting
 
-In there run:  
-from django.contrib.auth.models import User  
-from pages.models import Profile  
-for user in User.objects.all():  
-...     Profile.objects.get_or_create(user=user) --> note the last line is supposed to be indented because it is in a for loop
+### 404-Fehler
 
-# For Poker directing to "Game coming soon"
-Check urls.py and delete any line that directs to poker.html instead of poker_lobby.html ot poker_table.html
+In einem zweiten Terminal prüfen, ob der Server die Admin-Seite ausliefert:
+
+```bash
+curl -I http://localhost:8000/admin/
+```
+
+### Profile für bestehende User anlegen
+
+Für User, die noch kein Profil haben:
+
+```bash
+python manage.py shell
+```
+
+Dort ausführen:
+
+```python
+from django.contrib.auth.models import User
+from pages.models import Profile
+
+for user in User.objects.all():
+    Profile.objects.get_or_create(user=user)
+```
+
+### Poker zeigt "Game coming soon"
+
+In `urls.py` nachsehen und jede Zeile entfernen, die auf `poker.html` statt auf `poker_lobby.html` oder `poker_table.html` verweist.
+
+## Links
+
+### Recherche und Vorlagen
+
+- [Roulette-Simulator](https://www.roulettesimulator.net/de/)
+- [Überblick: beliebte Casinospiele](https://www.winstar.com/blog/top-10-most-popular-games-at-the-casino/)
+- [Software-Beispiel auf GitHub (Cassanova)](https://github.com/GizzZmo/Cassanova)
+
+### Django und Git
+
+- [Django bei W3Schools](https://www.w3schools.com/django/django_intro.php)
+- [Django-Tutorial auf YouTube](https://www.youtube.com/watch?v=nGIg40xs9e4)
+- [Django Cheat Sheet](https://dev.to/ericchapman/my-beloved-django-cheat-sheet-2056)
+- Profil-Datenbank: [Reintech](https://reintech.io/blog/implementing-profiles-in-django-tutorial), [LearnDjango](https://learndjango.com/tutorials/django-userprofile-model)
+
+### Spielregeln (für die Info-Seiten)
+
+- [Slots](https://www.cachecreek.com/how-to-play-slots)
+- [Poker](https://upswingpoker.com/poker-rules/)
+- [Blackjack](https://www.spielbanken-bayern.de/spielinfos/spielregeln/black-jack)
+- [Craps](https://www.potawatomi.com/blog/how-play-craps-in-depth-guide-dice-game)
+- [Roulette](https://www.riverwind.com/blog/how-is-roulette-played-a-quick-guide-for-beginners/)
+- [Baccarat](https://www.venetianlasvegas.com/resort/casino/table-games/how-to-play-baccarat.html)
