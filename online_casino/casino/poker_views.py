@@ -10,6 +10,8 @@ from pages.wallet import InsufficientFunds, credit, debit
 from .models import PokerTable, PokerSeat
 from . import poker_logic as engine
 
+from .stats import record_round
+
 LOGIN = "/accounts/login/"
 MAX_CASHOUT_MULTIPLE = 2     # at most 2x your buy-in can be cashed out
 PROFIT_PAYOUT_RATE = 0.75    # profit above the buy-in is paid at 75%
@@ -74,6 +76,7 @@ def poker_play_bots(request):
                 messages.error(request, f"You need a balance of at least {table.min_buy_in} "
                                         "to buy in. Use the Refill button if you are low.")
                 return redirect("poker_lobby")
+            table.total_bought_in = table.min_buy_in
             table.save()
             PokerSeat.objects.create(table=table, user=request.user,
                                      position=0, stack=table.min_buy_in)
@@ -91,12 +94,14 @@ def poker_quit(request, table_id):
     with transaction.atomic():
         table = _my_table(request, table_id, lock=True)
         seat = table.seats.filter(user=request.user).first()
+        payout = 0
         if seat and seat.stack > 0:
             buy_in = table.min_buy_in
             capped = min(seat.stack, buy_in * MAX_CASHOUT_MULTIPLE)
             payout = capped if capped <= buy_in else buy_in + int((capped - buy_in) * PROFIT_PAYOUT_RATE)
             credit(request.user, payout)
             messages.success(request, f"You cashed out {payout} chips.")
+        record_round(request.user, "poker", table.total_bought_in or table.min_buy_in, payout)
         table.delete()
     return redirect("poker_lobby")
 
@@ -128,6 +133,7 @@ def poker_start(request, table_id):
                 me = table.seats.filter(user=request.user).first()
                 if me and me.stack == 0:
                     debit(request.user, table.min_buy_in)
+                    table.total_bought_in = (table.total_bought_in or table.min_buy_in) + table.min_buy_in
                     me.stack = table.min_buy_in
                     me.save()
                 # Bots that went broke simply get new chips (free).
