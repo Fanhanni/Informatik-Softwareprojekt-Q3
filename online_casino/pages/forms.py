@@ -1,6 +1,10 @@
+from datetime import date
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+
+MIN_AGE = 18   # minimum age, taken from the birth date the user types in (not verified)
 
 
 class SignUpForm(UserCreationForm):
@@ -25,3 +29,11 @@ class SignUpForm(UserCreationForm):
         widgets = {
             'username': forms.TextInput(attrs={'placeholder': 'Username'}),
         }
+
+    def clean_birth_date(self):
+        born = self.cleaned_data['birth_date']
+        today = date.today()
+        age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+        if age < MIN_AGE:
+            raise forms.ValidationError(f'You must be at least {MIN_AGE} years old to create an account.')
+        return born
