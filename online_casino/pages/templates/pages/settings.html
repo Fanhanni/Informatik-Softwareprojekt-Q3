@@ -141,10 +141,13 @@
             document.documentElement.style.filter = `brightness(${value}%)`;
         }
 
-        // Luck multiplier (non-functional / cosmetic only)
+        // Luck multiplier (cosmetic only: it just shows the number)
         const luckSlider = document.getElementById('luck-slider');
+        const luckValue = document.getElementById('luck-value');
         luckSlider.value = localStorage.getItem('luckMultiplier') || 1;
+        luckValue.textContent = luckSlider.value;
         luckSlider.addEventListener('input', (e) => {
+            luckValue.textContent = e.target.value;
             localStorage.setItem('luckMultiplier', e.target.value);
         });
 
