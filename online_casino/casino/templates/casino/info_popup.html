@@ -156,10 +156,9 @@ facts([['3','Machines to choose from'],['1','Shared balance'],['Fixed','Stake pe
 '<li><strong>Close a window</strong> when you are done with it.</li></ol>' +
 '<h3>Important to know</h3><ul>' +
 '<li><strong>All windows share one balance.</strong> Every spin comes out of it, and every win goes into it.</li>' +
-'<li><strong>Costs add up.</strong> Three Mega Jackpot windows cost 30 coins for one round of spins.</li>' +
 '<li>The stake of each machine is fixed, so you cannot set a bet per window. Open the info icon of a machine for its paytable.</li>' +
 '<li>Spins can queue up in a window.</li>' +
-gloss([['Window','One small panel containing one slot machine.'],['Balance','Your money, shared by all windows.'],['Queue','Spins waiting to be played in one window (maximum 10).']])},
+gloss([['Window','One small panel containing one slot machine.'],['Balance','Your money, shared by all windows.'],['Queue','Spins waiting to be played in one window.']])},
 
 poker: { title: "How to Play: Texas Hold'em vs. Bots", html:
 tldr('You play No-Limit Texas Hold\'em <strong>against computer players</strong>. You buy in with <strong>400 coins</strong> from your wallet, play hands, and cash out your chips when you want to leave. The best <strong>5-card hand</strong> wins the pot, or everyone else folds.') +
@@ -243,7 +242,7 @@ facts([['21','Best possible total'],['3:2','Blackjack payout'],['17','Dealer sta
 '<li><strong>Your turn:</strong> choose <strong>Hit</strong> (take another card) or <strong>Stand</strong> (keep your hand).</li>' +
 '<li><strong>Dealer\'s turn:</strong> the dealer reveals the hidden card and draws until reaching 17 or more. The dealer also stands on a soft 17.</li>' +
 '<li><strong>Result:</strong> whoever is closer to 21 without going over wins.</li></ol>' +
-ex('<strong>Example:</strong> You have 10 + 6 = 16 and the dealer shows a 7. You hit and get a 3, so you have 19 and stand. The dealer reveals a 9 (16), draws a 5 and has 21. The dealer wins.') +
+ex('<strong>Example:</strong> You have 10 + 6 = 16 and the dealer shows a 7. You hit and get a 3, so you have 19 and stand. The dealer reveals a 9 (for a total of 16), draws a 2 and has 18. You win.') +
 '<h3>Results and payouts</h3><table><tr><th>Result</th><th>You receive</th></tr>' +
 '<tr><td><strong>Blackjack</strong> (ace + 10-value card as your first two cards)</td><td>2.5× your bet (3 to 2)</td></tr>' +
 '<tr><td>Higher total than the dealer, or the dealer busts</td><td>2× your bet (1 to 1)</td></tr>' +
@@ -289,8 +288,7 @@ facts([['1','Ball per drop'],['8–16','Rows to choose from'],['Random','Every b
 '<li><strong>Choose your bet and the number of rows</strong> (8 to 16).</li>' +
 '<li><strong>Press Drop.</strong> The bet is taken, and the ball falls through the pegs.</li>' +
 '<li><strong>Look at the slot it lands in.</strong> Your bet is multiplied by that slot\'s number, and the result is added to your balance.</li></ol>' +
-ex('<strong>Example:</strong> You bet 10 on 8 rows. The ball lands in a ×1.1 slot, so you get 11 back. In the outer ×3 slot, you get 30.') +
-'<p><strong>Note:</strong> slots below ×1 return less than your bet. There is no risk level setting: the multipliers are fixed for each row count.</p>' +
+ex('<strong>Example:</strong> You bet 10 on 16 rows. The ball lands in a ×1.1 slot, so you get 11 back. In the outer ×150 slot, you get 1500.') +
 '<h3>Why are the slots different?</h3><p>At every peg the ball goes left or right with equal chance. Most paths lead to the middle, so the <strong>middle slots are hit most often</strong>. The <strong>outer slots</strong> are rare and pay the <strong>most</strong>.</p>' +
 '<h3>Multipliers by row count</h3><p>More rows mean rarer, but bigger top prizes. Listed from the outer slot to the middle. The right side is a mirror image.</p>' +
 '<table><tr><th>Rows</th><th>Outer slot → middle</th></tr>' +
