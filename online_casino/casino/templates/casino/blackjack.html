@@ -261,9 +261,9 @@
                 "win": (p) => `🎉 Won ${p}!`,
                 "dealer_bust": (p) => `🎉 Dealer busts! Won ${p}!`,
                 "push": (p) => `🤝 Push — ${bet} returned.`,
-                "bust": (p) => `💥 Busted. Lost ${bet}.`,
-                "lose": (p) => `Lost ${bet}.`,
-                "dealer_blackjack": (p) => `Dealer Blackjack. Lost ${bet}.`,
+                "bust": (p) => `💥 Busted. No win – try again.`,
+                "lose": (p) => `No win – try again.`,
+                "dealer_blackjack": (p) => `Dealer Blackjack. No win – try again.`,
             };
             const lines = results.map((r, i) => {
                 const prefix = results.length > 1 ? `Hand ${i + 1}: ` : '';
