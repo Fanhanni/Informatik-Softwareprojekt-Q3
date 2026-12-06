@@ -32,6 +32,8 @@ class PokerTable(models.Model):
     def __str__(self):
         return self.name
 
+    total_bought_in = models.PositiveIntegerField(default=0)
+
 
 class PokerSeat(models.Model):
     table = models.ForeignKey(PokerTable, on_delete=models.CASCADE, related_name="seats")
@@ -54,3 +56,29 @@ class PokerSeat(models.Model):
     @property
     def name(self):
         return self.user.username if self.user_id else self.bot_name
+
+class GameRound(models.Model):
+    GAME_CHOICES = [
+        ("classic", "Classic Slot"),
+        ("fruit", "Fruit Slot"),
+        ("jackpot", "Mega Jackpot Slot"),
+        ("roulette", "Roulette"),
+        ("baccarat", "Baccarat"),
+        ("craps", "Craps"),
+        ("plinko", "Plinko"),
+        ("blackjack", "Blackjack"),
+        ("poker", "Poker"),
+    ]
+    game = models.CharField(max_length=20, choices=GAME_CHOICES, db_index=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                             null=True, blank=True, related_name="game_rounds")
+    stake = models.DecimalField(max_digits=14, decimal_places=2)
+    payout = models.DecimalField(max_digits=14, decimal_places=2)
+    via_dashboard = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.game}: stake {self.stake}, payout {self.payout}"

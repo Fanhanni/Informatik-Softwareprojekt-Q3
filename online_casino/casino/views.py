@@ -7,6 +7,8 @@ from django.http import HttpResponse, JsonResponse, Http404
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
+from .stats import record_round
+
 from pages.wallet import (
     InsufficientFunds,
     api_login_required,
@@ -119,6 +121,7 @@ def slot_spin(request, machine_key):
             # Whole coins only (see round_win), after bonus is applied.
             win_amount = round_win(win_amount)
             balance = credit(request.user, win_amount)
+            record_round(request.user, machine_key, bet_amount + extra_cost, win_amount, via_dashboard=(body.get("source") == "dashboard"))
     except InsufficientFunds:
         return insufficient_funds_response(request.user)
 
@@ -221,6 +224,7 @@ def blackjack_deal(request):
                     play_cpu_hand(deck, cpu_hand)
                 results, payouts = resolve_all_hands(player_hands, dealer_hand, bets)
                 balance = credit(request.user, sum(payouts))
+                record_round(request.user, "blackjack", sum(bets), sum(payouts))
                 request.session["bj_finished"] = True
                 request.session["bj_cpu_hands"] = cpu_hands
                 response_data.update({
@@ -368,6 +372,7 @@ def blackjack_advance(request):
 
     # Pay out once, then mark the round as finished so it cannot be paid again.
     balance = credit(request.user, sum(payouts))
+    record_round(request.user, "blackjack", sum(bets), sum(payouts))
 
     request.session["bj_deck"] = deck
     request.session["bj_dealer_hand"] = dealer_hand
@@ -421,6 +426,7 @@ def roulette_spin(request):
         with transaction.atomic():
             debit(request.user, total_stake)
             balance = credit(request.user, total_payout)
+            record_round(request.user, "roulette", total_stake, total_payout)
     except InsufficientFunds:
         return insufficient_funds_response(request.user)
 
@@ -460,6 +466,7 @@ def baccarat_deal(request):
             round_data = play_round()
             payout = settle_bet(bet_type, bet_amount, round_data["winner"])
             balance = credit(request.user, payout)
+            record_round(request.user, "baccarat", bet_amount, payout)
     except InsufficientFunds:
         return insufficient_funds_response(request.user)
 
@@ -582,8 +589,11 @@ def craps_roll(request):
                 raise ValueError("Place a bet before rolling.")
 
             die1, die2, _ = roll_dice()
+            stakes = {b["id"]: b["amount"] + b.get("odds", 0) for b in game["bets"]}
             result = resolve_roll(game, die1, die2)
             balance = credit(request.user, result["returned"])
+            for s in result["settlements"]:
+                record_round(request.user, "craps", stakes.get(s["bet_id"], 0), s["returned"])
             game["bankroll"] = float(balance)
             result["game"] = public_game_state(game)
     except InsufficientFunds:
@@ -637,6 +647,7 @@ def plinko_drop(request):
             multiplier = plinko_logic.multiplier(rows, slot)
             payout = to_money(Decimal(bet_amount) * Decimal(str(multiplier)))
             balance = credit(request.user, payout)
+            record_round(request.user, "plinko", bet_amount, payout)
     except InsufficientFunds:
         return insufficient_funds_response(request.user)
 

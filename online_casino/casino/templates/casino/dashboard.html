@@ -313,7 +313,7 @@
                         'Content-Type': 'application/json',
                         'X-CSRFToken': csrfToken,
                     },
-                    body: JSON.stringify({ bet: cfg.bet_cost, play_bonus: playBonus }),
+                    body: JSON.stringify({ bet: cfg.bet_cost, play_bonus: playBonus, source: 'dashboard' }),
                 });
                 const data = await Wallet.readJson(res);
                 const errorMessage = Wallet.errorMessage(res, data);
