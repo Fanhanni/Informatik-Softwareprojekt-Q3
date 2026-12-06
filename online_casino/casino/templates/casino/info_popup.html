@@ -1,0 +1,350 @@
+{% comment %}
+  Info pop-up. Add before </body>:
+  {% include 'casino/info_popup.html' with game='poker' %}
+  Keys: classic, fruit, mega, dashboard, poker, craps, roulette, blackjack, baccarat, plinko
+{% endcomment %}
+<style>
+  .info-fab { position: fixed; right: 20px; bottom: 20px; z-index: 900;
+              width: 48px; height: 48px; background: var(--accent); color: var(--accent-ink); border-color: transparent;
+              box-shadow: 0 10px 24px rgba(0,0,0,.5); }
+</style>
+<button class="info-btn info-fab" type="button" data-info="{{ game }}" aria-label="How to play">i</button>
+{% verbatim %}
+<style>
+  /* ---------- Info button ---------- */
+  .info-btn {
+    width: 40px; height: 40px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%; border: 2px solid var(--accent); background: transparent; color: var(--accent);
+    font: 700 20px/1 var(--font-display); cursor: pointer;
+    transition: background .15s, color .15s, transform .15s;
+  }
+  .info-btn:hover, .info-btn:focus-visible { background: var(--accent); color: var(--accent-ink); transform: scale(1.08); outline: none; }
+
+  /* ---------- Pop-up ---------- */
+  .info-overlay {
+    position: fixed; inset: 0; z-index: 1000; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(5,3,10,.72); backdrop-filter: blur(3px);
+  }
+  .info-overlay.open { display: flex; }
+  .info-modal {
+    width: 100%; max-width: 680px; max-height: 88vh; display: flex; flex-direction: column;
+    background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    font: 15px/1.6 var(--font-ui);
+    animation: info-pop .18s ease-out;
+  }
+  @keyframes info-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+  .info-modal header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+  .info-modal h2 { margin: 0; font-size: 20px; color: var(--text); }
+  .info-close { background: none; border: 0; color: var(--text); font-size: 26px; line-height: 1; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+  .info-close:hover, .info-close:focus-visible { background: #ffffff1a; outline: none; }
+  .info-body { padding: 8px 22px 22px; overflow-y: auto; }
+  .info-body h3 { margin: 24px 0 8px; font-size: 16px; color: var(--accent-hi); }
+  .info-body p { margin: 0 0 8px; }
+  .info-body ol, .info-body ul { margin: 0; padding-left: 22px; }
+  .info-body li { margin-bottom: 6px; }
+  .info-body li::marker { color: var(--accent); }
+  .info-body table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0; }
+  .info-body th, .info-body td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .info-body th { color: var(--accent-hi); font-weight: 600; }
+
+  /* Beginner helpers */
+  .tldr { margin: 16px 0 4px; padding: 14px 16px; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); }
+  .tldr b { color: var(--accent-hi); display: block; font-size: 13px; margin-bottom: 4px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 4px; }
+  .fact { background: var(--card-2); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; }
+  .fact b { display: block; font-size: 20px; color: var(--accent-hi); }
+  .fact span { font-size: 12px; opacity: .8; }
+  .gloss { margin: 0; }
+  .gloss dt { font-weight: 600; margin-top: 8px; }
+  .gloss dd { margin: 0 0 0 0; opacity: .88; }
+  .example { background: var(--card-2); border-radius: var(--radius-sm); padding: 10px 14px; margin: 8px 0; font-size: 14px; }
+  .myth { background: var(--card-2); border-left: 3px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
+  .myth b { display: block; }
+  .info-body details { background: var(--card-2); border-radius: var(--radius-sm); margin: 10px 0; padding: 0 14px; }
+  .info-body details summary { cursor: pointer; padding: 11px 0; font-weight: 600; color: var(--accent-hi); }
+  .info-body details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+  .info-body details > :last-child { margin-bottom: 14px; }
+  .info-note { margin-top: 22px; padding: 12px 14px; font-size: 13px; background: var(--accent-soft); border-radius: var(--radius-sm); }
+  @media (max-width: 480px) { .facts { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .info-modal { animation: none; } }
+
+  </style>
+<div class="info-overlay" id="infoOverlay" aria-hidden="true">
+  <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <header>
+      <h2 id="infoTitle"></h2>
+      <button class="info-close" type="button" aria-label="Close">&times;</button>
+    </header>
+    <div class="info-body" id="infoBody"></div>
+  </div>
+</div>
+
+
+<script>
+/* ============================================================
+   SMALL HELPERS (keep the texts below short and readable)
+============================================================ */
+function tldr(t)   { return '<div class="tldr"><b>In short</b>' + t + '</div>'; }
+function facts(a)  { return '<div class="facts">' + a.map(function (f) { return '<div class="fact"><b>' + f[0] + '</b><span>' + f[1] + '</span></div>'; }).join('') + '</div>'; }
+function gloss(a)  { return '<h3>Words you will see</h3><dl class="gloss">' + a.map(function (g) { return '<dt>' + g[0] + '</dt><dd>' + g[1] + '</dd>'; }).join('') + '</dl>'; }
+function more(t,h) { return '<details><summary>' + t + '</summary>' + h + '</details>'; }
+function ex(t)     { return '<div class="example">' + t + '</div>'; }
+var RG = '<p class="info-note">Games are entertainment, not a way to make money. Only play with money you can afford to lose, set a limit before you start, and take breaks. 18+ only.</p>';
+
+/* ============================================================
+   CONTENT – edit texts here
+============================================================ */
+var GAMES = {
+
+classic: { title: 'How to Play: Classic Slot', html:
+tldr('Press <strong>Spin</strong> and hope that <strong>all three reels show the same symbol</strong>. The stake is fixed at <strong>1 coin per spin</strong>, so there is nothing to decide. It is the easiest game on the site.') +
+facts([['3','Reels'],['1','Coin per spin (fixed)'],['3 of 3','Symbols must match']]) +
+'<h3>Your first spin in 3 steps</h3><ol>' +
+'<li><strong>Press Spin.</strong> 1 coin is taken from your balance and the three reels stop one after another.</li>' +
+'<li><strong>Check the three symbols.</strong> If all three are the same, you win the prize for that symbol (see the table). Two matching symbols pay nothing.</li>' +
+'<li><strong>Your win is added to your balance automatically.</strong> Spin again whenever you like.</li></ol>' +
+'<h3>Paytable (stake 1 coin)</h3><table><tr><th>3 of a kind</th><th>You get</th></tr>' +
+'<tr><td>🍒 🍒 🍒</td><td>6</td></tr><tr><td>🍋 🍋 🍋</td><td>10</td></tr><tr><td>🔔 🔔 🔔</td><td>30</td></tr><tr><td>⭐ ⭐ ⭐</td><td>130</td></tr><tr><td>7️⃣ 7️⃣ 7️⃣</td><td>600</td></tr></table>' +
+ex('<strong>Example:</strong> The reels show 🔔 🔔 🔔. You get 30 coins for your 1-coin spin.') +
+'<h3>Good to know</h3><ul>' +
+'<li>There are no paylines: the symbols just have to be identical, and the order does not matter.</li>' +
+'<li>Cherries and lemons appear most often, 7s appear least often. That is why they pay so differently.</li>' +
+'<li>Every spin is random. Past spins have no influence on the next one.</li></ul>' +
+gloss([['Reel','One of the spinning columns of symbols.'],['Paytable','The list of winning combinations and their prizes.'],['Stake','What one spin costs (1 coin here).'],['Payout','The total you receive for a win. It already includes the stake you paid.'],['Balance','The money in your wallet.']])},
+
+fruit: { title: 'How to Play: Fruit Slot', html:
+tldr('A <strong>five-reel</strong> slot. You win when <strong>3, 4 or 5 reels show the same fruit</strong>, in any position. Each spin costs <strong>2 coins</strong>. The more matches, the bigger the prize.') +
+facts([['5','Reels'],['2','Coins per spin (fixed)'],['3+','Matching symbols to win']]) +
+'<h3>Your first spin in 3 steps</h3><ol>' +
+'<li><strong>Press Spin.</strong> 2 coins are taken from your balance and all five reels stop.</li>' +
+'<li><strong>Count the matching symbols.</strong> They do not need to be next to each other or start on the first reel. The symbol that appears most often decides the prize.</li>' +
+'<li><strong>Your win is added automatically.</strong> Only that one symbol is paid, and fewer than 3 matches pay nothing.</li></ol>' +
+'<h3>Paytable (stake 2 coins)</h3><table><tr><th>Symbol</th><th>3 match</th><th>4 match</th><th>5 match</th></tr>' +
+'<tr><td>🍉</td><td>2</td><td>8</td><td>16</td></tr><tr><td>🍇</td><td>2</td><td>12</td><td>24</td></tr><tr><td>🍓</td><td>4</td><td>18</td><td>36</td></tr><tr><td>🍍</td><td>6</td><td>30</td><td>60</td></tr><tr><td>🥝</td><td>40</td><td>200</td><td>400</td></tr></table>' +
+'<p>Prizes are whole coins and already include your stake. 3 matches pay 10% of the full prize, 4 matches pay 50%, and 5 matches pay 100%.</p>' +
+ex('<strong>Example:</strong> The reels show 🍍 🍉 🍍 🍍 🍇. Three pineapples are the best match, so you get 6 coins for your 2-coin spin.') +
+'<h3>Good to know</h3><ul><li>There are no paylines, wild symbols or scatter symbols in this game.</li><li>The cheaper fruits appear more often, and the 🥝 is the rarest.</li><li>Every spin is random and independent.</li></ul>' +
+gloss([['Match','Several reels showing the same symbol.'],['Paytable','The list of symbols and prizes.'],['Stake','What one spin costs (2 coins).'],['Payout','The total you receive. It already includes your stake.']])},
+
+mega: { title: 'How to Play: Mega Jackpot', html:
+tldr('A five-reel slot with <strong>big prizes</strong> and an optional <strong>bonus reel</strong> that multiplies your win. A spin costs <strong>10 coins</strong>, and the bonus reel costs <strong>20 more</strong>.') +
+facts([['5','Reels'],['10','Coins per spin (fixed)'],['+20','Optional bonus reel']]) +
+'<h3>Your first spin in 4 steps</h3><ol>' +
+'<li><strong>Decide on the bonus reel.</strong> You can switch it on for 20 extra coins per spin.</li>' +
+'<li><strong>Press Spin.</strong> The five reels stop. If 3, 4 or 5 show the same symbol, you win.</li>' +
+'<li><strong>Bonus reel (if on):</strong> an extra reel stops on a multiplier. Your win is multiplied by it.</li>' +
+'<li><strong>Collect.</strong> The win is added to your balance automatically.</li></ol>' +
+'<h3>Paytable (stake 10 coins)</h3><table><tr><th>Symbol</th><th>3 match</th><th>4 match</th><th>5 match</th></tr>' +
+'<tr><td>💎</td><td>6</td><td>30</td><td>60</td></tr><tr><td>🔷</td><td>12</td><td>60</td><td>120</td></tr><tr><td>🎰</td><td>25</td><td>125</td><td>250</td></tr><tr><td>👑</td><td>60</td><td>300</td><td>600</td></tr><tr><td>💰</td><td>360</td><td>1,800</td><td>3,600</td></tr></table>' +
+'<h3>The bonus reel</h3><table><tr><th>Multiplier</th><th>0.1×</th><th>0.5×</th><th>1×</th><th>2×</th><th>5×</th><th>10×</th><th>50×</th><th>100×</th></tr><tr><td>Chance</td><td>28%</td><td>24%</td><td>20%</td><td>14%</td><td>8%</td><td>3.5%</td><td>1.75%</td><td>0.75%</td></tr></table>' +
+ex('<strong>Example:</strong> You match 4 👑 and win 300. The bonus reel stops on 2×, so you get 600.') +
+'<ul><li>The bonus reel multiplies only a win. It can also shrink one (0.1× and 0.5×), and it never pays on a spin without a win.</li><li>The most you can win from one spin is 1,000,000 coins.</li><li>There is no progressive jackpot. The top prize is fixed: 5 💰 (3,600) times the bonus multiplier.</li></ul>' +
+gloss([['Bonus reel','An extra reel with multipliers, played for 20 extra coins.'],['Multiplier','A factor applied to your win (2× doubles it).'],['Match','Several reels showing the same symbol.'],['Payout','The total you receive. It already includes your stake.']])},
+
+dashboard: { title: 'How to Use: Multi-Slot Dashboard', html:
+tldr('Play <strong>several slot machines at once</strong>, each in its own small window. Every window plays by the rules of its machine, and all windows use <strong>one shared balance</strong>.') +
+facts([['3','Machines to choose from'],['1','Shared balance'],['Fixed','Stake per machine']]) +
+'<h3>The three machines</h3><table><tr><th>Machine</th><th>Reels</th><th>Cost per spin</th><th>You win with</th></tr>' +
+'<tr><td>Classic Slot</td><td>3</td><td>1</td><td>3 of 3 identical symbols</td></tr>' +
+'<tr><td>Fruit Slot</td><td>5</td><td>2</td><td>3, 4 or 5 identical symbols</td></tr>' +
+'<tr><td>Mega Jackpot</td><td>5</td><td>10 (+20 with bonus reel)</td><td>3, 4 or 5 identical symbols, optional bonus multiplier</td></tr></table>' +
+'<h3>Your first dashboard in 3 steps</h3><ol>' +
+'<li><strong>Load a machine</strong> into a window. You can load the same machine more than once.</li>' +
+'<li><strong>Spin</strong> each window on its own.</li>' +
+'<li><strong>Close a window</strong> when you are done with it.</li></ol>' +
+'<h3>Important to know</h3><ul>' +
+'<li><strong>All windows share one balance.</strong> Every spin comes out of it, and every win goes into it.</li>' +
+'<li><strong>Costs add up.</strong> Three Mega Jackpot windows cost 30 coins for one round of spins.</li>' +
+'<li>The stake of each machine is fixed, so you cannot set a bet per window. Open the info icon of a machine for its paytable.</li>' +
+'<li>Spins can queue up in a window, but only up to 10 at a time.</li>' +
+'<li>Every spin in every window is random and independent.</li></ul>' +
+gloss([['Window','One small panel containing one slot machine.'],['Balance','Your money, shared by all windows.'],['Queue','Spins waiting to be played in one window (maximum 10).']])},
+
+poker: { title: "How to Play: Texas Hold'em vs. Bots", html:
+tldr('You play No-Limit Texas Hold\'em <strong>against computer players</strong>. You buy in with <strong>400 coins</strong> from your wallet, play hands, and cash out your chips when you want to leave. The best <strong>5-card hand</strong> wins the pot, or everyone else folds.') +
+facts([['400','Buy-in (chips)'],['10 / 20','Small / big blind'],['Bots','Your opponents']]) +
+'<h3>Money: how chips work</h3><ul>' +
+'<li>When you sit down, <strong>400 coins leave your wallet</strong> and become 400 chips. The bots get the same stack.</li>' +
+'<li>You can <strong>cash out</strong> at any time between hands. Your chips are paid back to your wallet, but with limits (see below).</li>' +
+'<li>If you run out of chips, you can buy in again for 400 coins.</li></ul>' +
+'<h3>How one hand goes</h3><ol>' +
+'<li><strong>Blinds:</strong> the two players after the dealer button post 10 and 20 chips. The button moves one seat every hand.</li>' +
+'<li><strong>Hole cards:</strong> everybody gets 2 private cards.</li>' +
+'<li><strong>Preflop:</strong> first betting round.</li>' +
+'<li><strong>Flop:</strong> 3 shared cards, then betting.</li>' +
+'<li><strong>Turn:</strong> a 4th shared card, then betting.</li>' +
+'<li><strong>River:</strong> the 5th shared card, then the last betting round.</li>' +
+'<li><strong>Showdown:</strong> the best 5-card hand wins the pot. The rest is paid out automatically.</li></ol>' +
+'<h3>What you can do on your turn</h3><table><tr><th>Action</th><th>Meaning</th></tr>' +
+'<tr><td><strong>Check</strong></td><td>Stay in for free. Only possible if nobody has bet more than you.</td></tr>' +
+'<tr><td><strong>Call</strong></td><td>Match the current bet.</td></tr>' +
+'<tr><td><strong>Raise</strong></td><td>Raise to a higher total. The minimum is the current bet + the big blind (20). If you raise to all of your chips, you are all-in.</td></tr>' +
+'<tr><td><strong>Fold</strong></td><td>Give up the hand. The chips you already put in stay in the pot.</td></tr></table>' +
+'<h3>Hand rankings (strongest first)</h3><table><tr><th>#</th><th>Hand</th></tr>' +
+'<tr><td>1</td><td>Royal flush</td></tr><tr><td>2</td><td>Straight flush</td></tr><tr><td>3</td><td>Four of a kind</td></tr><tr><td>4</td><td>Full house</td></tr><tr><td>5</td><td>Flush</td></tr><tr><td>6</td><td>Straight</td></tr><tr><td>7</td><td>Three of a kind</td></tr><tr><td>8</td><td>Two pair</td></tr><tr><td>9</td><td>One pair</td></tr><tr><td>10</td><td>High card</td></tr></table>' +
+'<h3>House rules of this table</h3><table><tr><th>Rule</th><th>What it means for you</th></tr>' +
+'<tr><td><strong>Rake</strong></td><td>The house keeps <strong>5% of the pot</strong> (at most <strong>50 chips</strong>), but only if the hand reached the flop. Hands that end before the flop are not raked.</td></tr>' +
+'<tr><td><strong>Cash-out limit</strong></td><td>You can cash out at most <strong>2× your buy-in</strong> (800 chips) in one go.</td></tr>' +
+'<tr><td><strong>Profit payout</strong></td><td>Chips above your buy-in are paid at <strong>75%</strong>. The most you receive for a 400 buy-in is 700 coins.</td></tr></table>' +
+ex('<strong>Example:</strong> You bought in for 400 and now have 600 chips. You get 400 + 75% of the 200 profit = 550 coins back.') +
+gloss([['Hole cards','Your two private cards.'],['Community cards','The five shared cards.'],['Pot','All chips bet in the hand.'],['Blinds','Forced bets (10 and 20) that start every hand.'],['Rake','The share of the pot the house keeps.'],['All-in','Betting all of your remaining chips.'],['Showdown','Revealing the cards at the end.']]) +
+'<p class="info-note">The bots follow simple rules. They are not trying to read you.</p>'},
+
+craps: { title: 'How to Play: Craps', html:
+tldr('Two dice are rolled, and you bet on what happens. As a beginner you only need <strong>one bet: the Pass Line</strong>. It has one of the lowest house edges in the casino.') +
+facts([['2','Dice'],['7','The key number'],['1','Bet to start with']]) +
+'<h3>Your first round with the Pass Line bet</h3><ol>' +
+'<li><strong>Place your chips on the Pass Line</strong> before the first roll of a round (the "come-out roll").</li>' +
+'<li><strong>Come-out roll:</strong><ul><li>Total <strong>7 or 11</strong>: you win.</li><li>Total <strong>2, 3 or 12</strong> ("craps"): you lose.</li><li>Any other total (<strong>4, 5, 6, 8, 9, 10</strong>): that number becomes the <strong>point</strong>.</li></ul></li>' +
+'<li><strong>With a point set,</strong> the dice keep rolling. If the <strong>point comes up before a 7</strong>, you win. If a <strong>7 comes first</strong>, you lose.</li>' +
+'<li>After a win or loss, a new round starts.</li></ol>' +
+ex('<strong>Example:</strong> The come-out roll is 6, so 6 is the point. Then 9, 3, 11, 6 are rolled. The 6 came before a 7, so your Pass Line bet wins and pays 1:1.') +
+'<h3>All bets at this table</h3><table><tr><th>Bet</th><th>How it works</th><th>Pays</th></tr>' +
+'<tr><td><strong>Pass Line</strong></td><td>Wins on 7 or 11 at the come-out, or if the point repeats before a 7.</td><td>1 to 1</td></tr>' +
+'<tr><td><strong>Don\'t Pass</strong></td><td>The opposite. Wins on 2 or 3 at the come-out, loses on 7 or 11. A 12 is a tie (bet returned). With a point set, it wins if a 7 comes first.</td><td>1 to 1</td></tr>' +
+'<tr><td><strong>Come / Don\'t Come</strong></td><td>Like Pass / Don\'t Pass, but placed after a point is set. The next roll is its own come-out roll.</td><td>1 to 1</td></tr>' +
+'<tr><td><strong>Odds</strong> (Pass, Don\'t Pass, Come, Don\'t Come)</td><td>An extra bet behind your line or come bet once its point is set, up to <strong>5× the original bet</strong>. No house edge. Pass side: 4/10 pays 2 to 1, 5/9 pays 3 to 2, 6/8 pays 6 to 5. Don\'t side pays the reverse.</td><td>True odds</td></tr>' +
+'<tr><td><strong>Field</strong></td><td>One roll. Wins on 2, 3, 4, 9, 10, 11, 12. Loses on 5, 6, 7, 8.</td><td>1 to 1; 2 pays 2 to 1; 12 pays 3 to 1</td></tr>' +
+'<tr><td><strong>Place</strong> (4, 5, 6, 8, 9, 10)</td><td>Only after a point is set. Wins if your number rolls before a 7, loses on a 7.</td><td>4/10: 9 to 5<br>5/9: 7 to 5<br>6/8: 7 to 6</td></tr>' +
+'<tr><td><strong>Hardway</strong> (4, 6, 8, 10)</td><td>Wins if the number is rolled as a pair (e.g. 3+3 for hard 6). Loses on a 7 or if the number is rolled the "easy" way.</td><td>4/10: 7 to 1<br>6/8: 9 to 1</td></tr>' +
+'<tr><td><strong>Any Seven</strong></td><td>One roll. Wins if the total is 7.</td><td>4 to 1</td></tr>' +
+'<tr><td><strong>Any Craps</strong></td><td>One roll. Wins if the total is 2, 3 or 12.</td><td>7 to 1</td></tr></table>' +
+'<p>The line, Don\'t and odds bets are the ones with the lowest house edge. Field, Hardway, Any Seven and Any Craps are riskier and cost you more over time.</p>' +
+'<h3>Who is who</h3><ul><li><strong>Puck:</strong> OFF means a new round is about to start, ON (on the point number) means a point is set.</li><li><strong>Seven out:</strong> a 7 after a point is set. The round ends and a new come-out roll follows.</li></ul>' +
+gloss([['Come-out roll','The first roll of a round.'],['Point','The number (4, 5, 6, 8, 9, 10) that must be rolled again to win the Pass Line.'],['Craps','A total of 2, 3 or 12.'],['Push','A tie: your bet is returned.'],['House edge','The built-in advantage of the casino on a bet.'],['Odds','The extra bet behind a line bet, capped at 5× it.']])},
+
+roulette: { title: 'How to Play: Roulette', html:
+tldr('A ball is spun around a wheel with <strong>37 pockets (0 to 36)</strong>. You place chips on the table, and if the ball lands on one of your numbers, you win. Start with <strong>Red / Black</strong>: you double your bet if you are right.') +
+facts([['37','Pockets (European wheel)'],['0','Single green zero'],['1–36','Red and black']]) +
+'<h3>Your first round in 4 steps</h3><ol>' +
+'<li><strong>Place your chips</strong> on the table. For your first round, choose red or black.</li>' +
+'<li><strong>Spin.</strong> The wheel turns and the ball drops. Your chips cannot be changed anymore.</li>' +
+'<li><strong>The ball lands</strong> in a pocket. The number and color are shown.</li>' +
+'<li><strong>Winning bets are paid</strong> and your balance is updated.</li></ol>' +
+ex('<strong>Example:</strong> You bet 5 on Red. The ball lands on 23 (red). You receive 10 coins: your 5 back plus 5 profit. If it lands on black, or on the green 0, the bet is lost.') +
+'<h3>The wheel</h3><p>This is a <strong>European</strong> wheel with a single green 0. All bets lose when the ball lands on 0, which is where the casino\'s advantage comes from. Every bet is paid at the same ratio, so the house edge is the same for all bets.</p>' +
+'<h3>Bets and payouts</h3><p>You can place several bets in one spin, with a bet size of 1 coin or more per bet. A bet always covers a group of numbers: 1, 2, 3, 4, 6, 12 or 18 numbers.</p>' +
+'<table><tr><th>Bet</th><th>Covers</th><th>Pays</th></tr>' +
+'<tr><td>Straight up</td><td>1 number</td><td>35 to 1</td></tr>' +
+'<tr><td>Split</td><td>2 neighboring numbers</td><td>17 to 1</td></tr>' +
+'<tr><td>Street</td><td>3 numbers in a row</td><td>11 to 1</td></tr>' +
+'<tr><td>Corner</td><td>4 numbers in a square</td><td>8 to 1</td></tr>' +
+'<tr><td>Six line</td><td>6 numbers (two rows)</td><td>5 to 1</td></tr>' +
+'<tr><td>Dozen / Column</td><td>12 numbers</td><td>2 to 1</td></tr>' +
+'<tr><td>Red / Black, Odd / Even, Low / High</td><td>18 numbers</td><td>1 to 1</td></tr></table>' +
+'<p>The total you receive is your bet × (36 ÷ numbers covered), rounded down. It already includes your stake.</p>' +
+gloss([['Pocket','One of the numbered slots on the wheel.'],['Inside bet','A bet on 1 to 6 specific numbers.'],['Outside bet','A bet on a bigger group (color, dozen, ...).'],['"X to 1"','A bet that pays "35 to 1" gives you 35 times your stake as profit, and you also keep your stake.']])},
+
+blackjack: { title: 'How to Play: Blackjack', html:
+tldr('Get closer to <strong>21</strong> than the dealer, <strong>without going over</strong>. You sit at a table with <strong>3 computer players</strong>, but they have no influence on your result. You play only against the dealer.') +
+facts([['21','Best possible total'],['3:2','Blackjack payout'],['17','Dealer stands on all 17s']]) +
+'<h3>Card values</h3><ul><li><strong>2 to 10:</strong> worth their number.</li><li><strong>Jack, Queen, King:</strong> worth 10.</li><li><strong>Ace:</strong> 1 or 11, whichever is better for your hand.</li></ul>' +
+'<h3>Your first round in 5 steps</h3><ol>' +
+'<li><strong>Place your bet</strong> and press Deal. The bet is taken from your balance.</li>' +
+'<li><strong>Cards are dealt:</strong> you get two cards, the dealer gets two (one face up, one face down).</li>' +
+'<li><strong>Your turn:</strong> choose <strong>Hit</strong> (take another card) or <strong>Stand</strong> (keep your hand).</li>' +
+'<li><strong>Dealer\'s turn:</strong> the dealer reveals the hidden card and draws until reaching 17 or more. The dealer also stands on a soft 17.</li>' +
+'<li><strong>Result:</strong> whoever is closer to 21 without going over wins.</li></ol>' +
+ex('<strong>Example:</strong> You have 10 + 6 = 16 and the dealer shows a 7. You hit and get a 3, so you have 19 and stand. The dealer reveals a 9 (16), draws a 5 and has 21. The dealer wins.') +
+'<h3>Results and payouts</h3><table><tr><th>Result</th><th>You receive</th></tr>' +
+'<tr><td><strong>Blackjack</strong> (ace + 10-value card as your first two cards)</td><td>2.5× your bet (3 to 2)</td></tr>' +
+'<tr><td>Higher total than the dealer, or the dealer busts</td><td>2× your bet (1 to 1)</td></tr>' +
+'<tr><td>Same total as the dealer (push)</td><td>Your bet back</td></tr>' +
+'<tr><td>Both you and the dealer have blackjack</td><td>Your bet back</td></tr>' +
+'<tr><td>You bust, you have less than the dealer, or the dealer has blackjack</td><td>Nothing</td></tr></table>' +
+'<h3>Your moves at this table</h3><ul>' +
+'<li><strong>Hit</strong> and <strong>Stand</strong> are always available.</li>' +
+'<li><strong>Split:</strong> if your first two cards have the same rank, you can split them into two hands. The second hand costs another bet equal to the first. A two-card 21 after a split counts as a normal 21 and pays 1 to 1, not 3 to 2.</li>' +
+'<li>There is <strong>no double down</strong> and <strong>no insurance</strong> in this version.</li>' +
+'<li>A fresh, shuffled 52-card deck is used for every round.</li></ul>' +
+gloss([['Hit','Take another card.'],['Stand','Keep your hand and end your turn.'],['Bust','Go over 21. You lose right away.'],['Push','A tie with the dealer. Your bet is returned.'],['Soft hand','A hand with an ace counted as 11.'],['Split','Turn a pair into two hands.']])},
+
+baccarat: { title: 'How to Play: Baccarat', html:
+tldr('You do not play any cards. You bet on which of two hands will end up closer to <strong>9</strong>: the <strong>Player</strong> hand or the <strong>Banker</strong> hand. You can also bet on a <strong>Tie</strong>. Everything else is handled automatically.') +
+facts([['9','Best possible total'],['3','Bets: Player, Banker, Tie'],['8','Decks in the shoe']]) +
+'<h3>Card values</h3><ul><li><strong>Ace:</strong> 1.</li><li><strong>2 to 9:</strong> worth their number.</li><li><strong>10, Jack, Queen, King:</strong> worth 0.</li></ul>' +
+'<p>If the cards add up to more than 9, only the last digit counts: 12 = 2, 17 = 7, 20 = 0.</p>' +
+'<h3>Your first round in 4 steps</h3><ol>' +
+'<li><strong>Place your bet</strong> on <strong>Player</strong>, <strong>Banker</strong> or <strong>Tie</strong>.</li>' +
+'<li><strong>Four cards are dealt:</strong> two for the Player hand, two for the Banker hand.</li>' +
+'<li><strong>A third card is drawn automatically</strong> if the rules require it.</li>' +
+'<li><strong>The hand closest to 9 wins.</strong> Winning bets are paid.</li></ol>' +
+ex('<strong>Example:</strong> Player gets 7 + 5 = 12, which counts as 2. Banker gets 4 + 3 = 7. Banker wins. A 10-coin bet on Banker returns 19.5 coins.') +
+'<h3>The bets</h3><table><tr><th>Bet</th><th>Wins when</th><th>You receive</th></tr>' +
+'<tr><td><strong>Player</strong></td><td>The Player hand is closer to 9</td><td>2× your bet (1 to 1)</td></tr>' +
+'<tr><td><strong>Banker</strong></td><td>The Banker hand is closer to 9</td><td>1.95× your bet (1 to 1 minus 5% commission)</td></tr>' +
+'<tr><td><strong>Tie</strong></td><td>Both hands have the same total</td><td>9× your bet (8 to 1)</td></tr></table>' +
+'<p>If the round is a tie, Player and Banker bets are <strong>returned</strong>. There are no pair or other side bets in this version.</p>' +
+'<h3>Do I have to know when a third card is drawn?</h3><p>No. The rules are automatic:</p><ul>' +
+'<li>If either hand starts with <strong>8 or 9</strong> (a "natural"), nobody draws.</li>' +
+'<li>The Player hand draws with 0 to 5 and stands on 6 or 7.</li>' +
+'<li>The Banker hand follows a fixed table based on its total and the Player\'s third card.</li></ul>' +
+more('Show the Banker drawing table',
+'<p>If the Player stood, the Banker draws on 0 to 5 and stands on 6 or 7. If the Player drew a third card:</p>' +
+'<table><tr><th>Banker total</th><th>Banker draws if the Player\'s third card is worth</th></tr>' +
+'<tr><td>0, 1, 2</td><td>Anything</td></tr><tr><td>3</td><td>0–7 or 9 (not 8)</td></tr><tr><td>4</td><td>2–7</td></tr><tr><td>5</td><td>4–7</td></tr><tr><td>6</td><td>6–7</td></tr><tr><td>7</td><td>Never</td></tr></table>') +
+gloss([['Player / Banker','The names of the two hands. You can bet on either one.'],['Natural','A first-two-card total of 8 or 9. The round ends immediately.'],['Shoe','The cards used. A fresh, shuffled 8-deck shoe is used for every round.'],['Commission','A 5% fee on the profit of a winning Banker bet, already deducted from your payout.'],['Push','A tie on a Player or Banker bet. Your bet is returned.']])},
+
+plinko: { title: 'How to Play: Plinko', html:
+tldr('Drop a ball from the top of a board filled with pegs. It bounces left and right and lands in a slot at the bottom. <strong>Each slot has a multiplier</strong>, and your bet is multiplied by the slot the ball lands in.') +
+facts([['1','Ball per drop'],['8–16','Rows to choose from'],['Random','Every bounce']]) +
+'<h3>Your first drop in 3 steps</h3><ol>' +
+'<li><strong>Choose your bet and the number of rows</strong> (8 to 16).</li>' +
+'<li><strong>Press Drop.</strong> The bet is taken, and the ball falls through the pegs.</li>' +
+'<li><strong>Look at the slot it lands in.</strong> Your bet is multiplied by that slot\'s number, and the result is added to your balance.</li></ol>' +
+ex('<strong>Example:</strong> You bet 10 on 8 rows. The ball lands in a ×1.1 slot, so you get 11 back. In the middle ×0.42 slot, you get 4.2 back. In the outer ×3 slot, you get 30.') +
+'<p><strong>Note:</strong> slots below ×1 return less than your bet. There is no risk level setting: the multipliers are fixed for each row count.</p>' +
+'<h3>Why are the slots different?</h3><p>At every peg the ball goes left or right with equal chance. Most paths lead to the middle, so the <strong>middle slots are hit most often</strong> and pay the <strong>least</strong> (below ×1). The <strong>outer slots</strong> are rare and pay the <strong>most</strong>.</p>' +
+'<h3>Multipliers by row count</h3><p>Listed from the outer slot to the middle. The right side is a mirror image.</p>' +
+'<table><tr><th>Rows</th><th>Outer slot → middle</th></tr>' +
+'<tr><td>8</td><td>3, 2, 1.1, 1.1, 0.42</td></tr><tr><td>9</td><td>8, 2, 1.7, 1.1, 0.58</td></tr><tr><td>10</td><td>15, 2, 1.2, 1.1, 1.1, 0.42</td></tr><tr><td>11</td><td>31, 4, 1.6, 1.3, 1.1, 0.58</td></tr><tr><td>12</td><td>41, 4, 1.2, 1.1, 1.1, 1.1, 0.42</td></tr><tr><td>13</td><td>123, 13, 1.4, 1.3, 1.2, 1.1, 0.58</td></tr><tr><td>14</td><td>82, 9, 1.2, 1.2, 1.1, 1.1, 1.1, 0.42</td></tr><tr><td>15</td><td>150, 44, 1.4, 1.3, 1.3, 1.2, 1.1, 0.58</td></tr><tr><td>16</td><td>150, 31, 1.2, 1.1, 1.1, 1.1, 1.1, 1.1, 0.42</td></tr></table>' +
+'<p>More rows mean rarer, but bigger top prizes. Most balls land in a slot of ×1.1 or more, but the rare ×0.42 and ×0.58 slots return less than you bet.</p>' +
+gloss([['Peg','A small pin that makes the ball bounce left or right.'],['Slot','A bin at the bottom where the ball lands.'],['Multiplier','The number your bet is multiplied by.'],['Rows','The number of peg rows. More rows give a wider range of multipliers.']])}
+};
+
+/* ============================================================
+   POP-UP LOGIC (no changes needed)
+============================================================ */
+if (!GAMES.jackpot) GAMES.jackpot = GAMES.mega;
+(function () {
+  var overlay  = document.getElementById('infoOverlay'); document.body.appendChild(overlay);
+  var titleEl  = document.getElementById('infoTitle');
+  var bodyEl   = document.getElementById('infoBody');
+  var closeBtn = overlay.querySelector('.info-close');
+  var lastBtn  = null;
+
+  function open(key, trigger) {
+    var g = GAMES[key];
+    if (!g) return;
+    lastBtn = trigger;
+    titleEl.textContent = g.title;
+    bodyEl.innerHTML = g.html;
+    bodyEl.scrollTop = 0;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+  function close() {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lastBtn) lastBtn.focus();
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-info]');
+    if (btn) open(btn.getAttribute('data-info'), btn);
+  });
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlay.classList.contains('open')) close();
+  });
+})();
+</script>
+<style>.info-overlay{display:none !important;z-index:2147483000 !important}.info-overlay.open{display:flex !important}.info-fab{z-index:2147482000 !important}.info-btn.info-fab{width:48px;height:48px;background:var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:0 10px 24px rgba(0,0,0,.5)}.info-btn.info-fab:hover{filter:brightness(1.1)}@media(max-width:900px){.info-fab{bottom:calc(var(--bottomnav-h) + 16px) !important;right:14px !important}}</style>
+{% endverbatim %}
