@@ -1,0 +1,43 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+{% if game_stats %}
+<div style="margin: 0 0 24px;">
+  <h2 style="margin: 0 0 8px;">Game statistics</h2>
+  <p class="help" style="margin: 0 0 8px;">
+    Casino result = money staked by players minus money paid back (positive = the casino made money).
+    The numbers follow the filters on the right.
+  </p>
+  <table style="width: 100%;">
+    <thead>
+      <tr>
+        <th>Game</th><th>Rounds played</th><th>Player wins</th><th>Casino wins</th><th>Pushes</th>
+        <th>Total staked</th><th>Total paid out</th><th>Casino result</th><th>Payout rate (RTP)</th><th>House edge</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in game_stats %}
+      <tr>
+        <td>{{ r.label }}</td><td>{{ r.rounds }}</td><td>{{ r.player_wins }}</td><td>{{ r.casino_wins }}</td><td>{{ r.pushes }}</td>
+        <td>{{ r.staked|floatformat:2 }}</td><td>{{ r.paid|floatformat:2 }}</td>
+        <td style="font-weight: bold; color: {% if r.profit < 0 %}#ba2121{% else %}#2e7d32{% endif %};">{{ r.profit|floatformat:2 }}</td>
+        <td>{% if r.rtp is not None %}{{ r.rtp|floatformat:2 }}%{% else %}-{% endif %}</td>
+        <td>{% if r.edge is not None %}{{ r.edge|floatformat:2 }}%{% else %}-{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      {% with r=game_stats_total %}
+      <tr style="font-weight: bold;">
+        <td>{{ r.label }}</td><td>{{ r.rounds }}</td><td>{{ r.player_wins }}</td><td>{{ r.casino_wins }}</td><td>{{ r.pushes }}</td>
+        <td>{{ r.staked|floatformat:2 }}</td><td>{{ r.paid|floatformat:2 }}</td>
+        <td style="color: {% if r.profit < 0 %}#ba2121{% else %}#2e7d32{% endif %};">{{ r.profit|floatformat:2 }}</td>
+        <td>{% if r.rtp is not None %}{{ r.rtp|floatformat:2 }}%{% else %}-{% endif %}</td>
+        <td>{% if r.edge is not None %}{{ r.edge|floatformat:2 }}%{% else %}-{% endif %}</td>
+      </tr>
+      {% endwith %}
+    </tfoot>
+  </table>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}
