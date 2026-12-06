@@ -112,7 +112,6 @@ ex('<strong>Example:</strong> The reels show 🔔 🔔 🔔. You get 30 coins fo
 '<h3>Good to know</h3><ul>' +
 '<li>There are no paylines: the symbols just have to be identical, and the order does not matter.</li>' +
 '<li>Cherries and lemons appear most often, 7s appear least often. That is why they pay so differently.</li>' +
-'<li>Every spin is random. Past spins have no influence on the next one.</li></ul>' +
 gloss([['Reel','One of the spinning columns of symbols.'],['Paytable','The list of winning combinations and their prizes.'],['Stake','What one spin costs (1 coin here).'],['Payout','The total you receive for a win. It already includes the stake you paid.'],['Balance','The money in your wallet.']])},
 
 fruit: { title: 'How to Play: Fruit Slot', html:
@@ -126,7 +125,7 @@ facts([['5','Reels'],['2','Coins per spin (fixed)'],['3+','Matching symbols to w
 '<tr><td>🍉</td><td>2</td><td>8</td><td>16</td></tr><tr><td>🍇</td><td>2</td><td>12</td><td>24</td></tr><tr><td>🍓</td><td>4</td><td>18</td><td>36</td></tr><tr><td>🍍</td><td>6</td><td>30</td><td>60</td></tr><tr><td>🥝</td><td>40</td><td>200</td><td>400</td></tr></table>' +
 '<p>Prizes are whole coins and already include your stake. 3 matches pay 10% of the full prize, 4 matches pay 50%, and 5 matches pay 100%.</p>' +
 ex('<strong>Example:</strong> The reels show 🍍 🍉 🍍 🍍 🍇. Three pineapples are the best match, so you get 6 coins for your 2-coin spin.') +
-'<h3>Good to know</h3><ul><li>There are no paylines, wild symbols or scatter symbols in this game.</li><li>The cheaper fruits appear more often, and the 🥝 is the rarest.</li><li>Every spin is random and independent.</li></ul>' +
+'<h3>Good to know</h3><ul><li>There are no paylines, wild symbols or scatter symbols in this game.</li><li>The cheaper fruits appear more often, and the kiwi is the rarest.</li>' +
 gloss([['Match','Several reels showing the same symbol.'],['Paytable','The list of symbols and prizes.'],['Stake','What one spin costs (2 coins).'],['Payout','The total you receive. It already includes your stake.']])},
 
 mega: { title: 'How to Play: Mega Jackpot', html:
@@ -141,7 +140,7 @@ facts([['5','Reels'],['10','Coins per spin (fixed)'],['+20','Optional bonus reel
 '<tr><td>💎</td><td>6</td><td>30</td><td>60</td></tr><tr><td>🔷</td><td>12</td><td>60</td><td>120</td></tr><tr><td>🎰</td><td>25</td><td>125</td><td>250</td></tr><tr><td>👑</td><td>60</td><td>300</td><td>600</td></tr><tr><td>💰</td><td>360</td><td>1,800</td><td>3,600</td></tr></table>' +
 '<h3>The bonus reel</h3><table><tr><th>Multiplier</th><th>0.1×</th><th>0.5×</th><th>1×</th><th>2×</th><th>5×</th><th>10×</th><th>50×</th><th>100×</th></tr><tr><td>Chance</td><td>28%</td><td>24%</td><td>20%</td><td>14%</td><td>8%</td><td>3.5%</td><td>1.75%</td><td>0.75%</td></tr></table>' +
 ex('<strong>Example:</strong> You match 4 👑 and win 300. The bonus reel stops on 2×, so you get 600.') +
-'<ul><li>The bonus reel multiplies only a win. It can also shrink one (0.1× and 0.5×), and it never pays on a spin without a win.</li><li>The most you can win from one spin is 1,000,000 coins.</li><li>There is no progressive jackpot. The top prize is fixed: 5 💰 (3,600) times the bonus multiplier.</li></ul>' +
+'<ul><li>The bonus reel multiplies only a win. It can also shrink one (0.1× and 0.5×), and it never pays on a spin without a win.</li><li>There is no progressive jackpot. The top prize is fixed: 5 💰 (3,600) times the bonus multiplier.</li></ul>' +
 gloss([['Bonus reel','An extra reel with multipliers, played for 20 extra coins.'],['Multiplier','A factor applied to your win (2× doubles it).'],['Match','Several reels showing the same symbol.'],['Payout','The total you receive. It already includes your stake.']])},
 
 dashboard: { title: 'How to Use: Multi-Slot Dashboard', html:
@@ -153,14 +152,13 @@ facts([['3','Machines to choose from'],['1','Shared balance'],['Fixed','Stake pe
 '<tr><td>Mega Jackpot</td><td>5</td><td>10 (+20 with bonus reel)</td><td>3, 4 or 5 identical symbols, optional bonus multiplier</td></tr></table>' +
 '<h3>Your first dashboard in 3 steps</h3><ol>' +
 '<li><strong>Load a machine</strong> into a window. You can load the same machine more than once.</li>' +
-'<li><strong>Spin</strong> each window on its own.</li>' +
+'<li><strong>Spin</strong> each window <strong>on its own or</strong> spin all windows <strong>together</strong>.</li>' +
 '<li><strong>Close a window</strong> when you are done with it.</li></ol>' +
 '<h3>Important to know</h3><ul>' +
 '<li><strong>All windows share one balance.</strong> Every spin comes out of it, and every win goes into it.</li>' +
 '<li><strong>Costs add up.</strong> Three Mega Jackpot windows cost 30 coins for one round of spins.</li>' +
 '<li>The stake of each machine is fixed, so you cannot set a bet per window. Open the info icon of a machine for its paytable.</li>' +
-'<li>Spins can queue up in a window, but only up to 10 at a time.</li>' +
-'<li>Every spin in every window is random and independent.</li></ul>' +
+'<li>Spins can queue up in a window.</li>' +
 gloss([['Window','One small panel containing one slot machine.'],['Balance','Your money, shared by all windows.'],['Queue','Spins waiting to be played in one window (maximum 10).']])},
 
 poker: { title: "How to Play: Texas Hold'em vs. Bots", html:
@@ -190,8 +188,7 @@ facts([['400','Buy-in (chips)'],['10 / 20','Small / big blind'],['Bots','Your op
 '<tr><td><strong>Cash-out limit</strong></td><td>You can cash out at most <strong>2× your buy-in</strong> (800 chips) in one go.</td></tr>' +
 '<tr><td><strong>Profit payout</strong></td><td>Chips above your buy-in are paid at <strong>75%</strong>. The most you receive for a 400 buy-in is 700 coins.</td></tr></table>' +
 ex('<strong>Example:</strong> You bought in for 400 and now have 600 chips. You get 400 + 75% of the 200 profit = 550 coins back.') +
-gloss([['Hole cards','Your two private cards.'],['Community cards','The five shared cards.'],['Pot','All chips bet in the hand.'],['Blinds','Forced bets (10 and 20) that start every hand.'],['Rake','The share of the pot the house keeps.'],['All-in','Betting all of your remaining chips.'],['Showdown','Revealing the cards at the end.']]) +
-'<p class="info-note">The bots follow simple rules. They are not trying to read you.</p>'},
+gloss([['Hole cards','Your two private cards.'],['Community cards','The five shared cards.'],['Pot','All chips bet in the hand.'],['Blinds','Forced bets (10 and 20) that start every hand.'],['Rake','The share of the pot the house keeps.'],['All-in','Betting all of your remaining chips.'],['Showdown','Revealing the cards at the end.']])},
 
 craps: { title: 'How to Play: Craps', html:
 tldr('Two dice are rolled, and you bet on what happens. As a beginner you only need <strong>one bet: the Pass Line</strong>. It has one of the lowest house edges in the casino.') +
@@ -212,7 +209,6 @@ ex('<strong>Example:</strong> The come-out roll is 6, so 6 is the point. Then 9,
 '<tr><td><strong>Hardway</strong> (4, 6, 8, 10)</td><td>Wins if the number is rolled as a pair (e.g. 3+3 for hard 6). Loses on a 7 or if the number is rolled the "easy" way.</td><td>4/10: 7 to 1<br>6/8: 9 to 1</td></tr>' +
 '<tr><td><strong>Any Seven</strong></td><td>One roll. Wins if the total is 7.</td><td>4 to 1</td></tr>' +
 '<tr><td><strong>Any Craps</strong></td><td>One roll. Wins if the total is 2, 3 or 12.</td><td>7 to 1</td></tr></table>' +
-'<p>The line, Don\'t and odds bets are the ones with the lowest house edge. Field, Hardway, Any Seven and Any Craps are riskier and cost you more over time.</p>' +
 '<h3>Who is who</h3><ul><li><strong>Puck:</strong> OFF means a new round is about to start, ON (on the point number) means a point is set.</li><li><strong>Seven out:</strong> a 7 after a point is set. The round ends and a new come-out roll follows.</li></ul>' +
 gloss([['Come-out roll','The first roll of a round.'],['Point','The number (4, 5, 6, 8, 9, 10) that must be rolled again to win the Pass Line.'],['Craps','A total of 2, 3 or 12.'],['Push','A tie: your bet is returned.'],['House edge','The built-in advantage of the casino on a bet.'],['Odds','The extra bet behind a line bet, capped at 5× it.']])},
 
@@ -220,12 +216,11 @@ roulette: { title: 'How to Play: Roulette', html:
 tldr('A ball is spun around a wheel with <strong>37 pockets (0 to 36)</strong>. You place chips on the table, and if the ball lands on one of your numbers, you win. Start with <strong>Red / Black</strong>: you double your bet if you are right.') +
 facts([['37','Pockets (European wheel)'],['0','Single green zero'],['1–36','Red and black']]) +
 '<h3>Your first round in 4 steps</h3><ol>' +
-'<li><strong>Place your chips</strong> on the table. For your first round, choose red or black.</li>' +
+'<li><strong>Place your chips</strong> on the table. </li>' +
 '<li><strong>Spin.</strong> The wheel turns and the ball drops. Your chips cannot be changed anymore.</li>' +
 '<li><strong>The ball lands</strong> in a pocket. The number and color are shown.</li>' +
 '<li><strong>Winning bets are paid</strong> and your balance is updated.</li></ol>' +
 ex('<strong>Example:</strong> You bet 5 on Red. The ball lands on 23 (red). You receive 10 coins: your 5 back plus 5 profit. If it lands on black, or on the green 0, the bet is lost.') +
-'<h3>The wheel</h3><p>This is a <strong>European</strong> wheel with a single green 0. All bets lose when the ball lands on 0, which is where the casino\'s advantage comes from. Every bet is paid at the same ratio, so the house edge is the same for all bets.</p>' +
 '<h3>Bets and payouts</h3><p>You can place several bets in one spin, with a bet size of 1 coin or more per bet. A bet always covers a group of numbers: 1, 2, 3, 4, 6, 12 or 18 numbers.</p>' +
 '<table><tr><th>Bet</th><th>Covers</th><th>Pays</th></tr>' +
 '<tr><td>Straight up</td><td>1 number</td><td>35 to 1</td></tr>' +
@@ -239,7 +234,7 @@ ex('<strong>Example:</strong> You bet 5 on Red. The ball lands on 23 (red). You 
 gloss([['Pocket','One of the numbered slots on the wheel.'],['Inside bet','A bet on 1 to 6 specific numbers.'],['Outside bet','A bet on a bigger group (color, dozen, ...).'],['"X to 1"','A bet that pays "35 to 1" gives you 35 times your stake as profit, and you also keep your stake.']])},
 
 blackjack: { title: 'How to Play: Blackjack', html:
-tldr('Get closer to <strong>21</strong> than the dealer, <strong>without going over</strong>. You sit at a table with <strong>3 computer players</strong>, but they have no influence on your result. You play only against the dealer.') +
+tldr('Get closer to <strong>21</strong> than the dealer, <strong>without going over</strong>. You sit at a table with <strong>3 computer players</strong>, but you play only against the dealer.') +
 facts([['21','Best possible total'],['3:2','Blackjack payout'],['17','Dealer stands on all 17s']]) +
 '<h3>Card values</h3><ul><li><strong>2 to 10:</strong> worth their number.</li><li><strong>Jack, Queen, King:</strong> worth 10.</li><li><strong>Ace:</strong> 1 or 11, whichever is better for your hand.</li></ul>' +
 '<h3>Your first round in 5 steps</h3><ol>' +
@@ -258,7 +253,6 @@ ex('<strong>Example:</strong> You have 10 + 6 = 16 and the dealer shows a 7. You
 '<h3>Your moves at this table</h3><ul>' +
 '<li><strong>Hit</strong> and <strong>Stand</strong> are always available.</li>' +
 '<li><strong>Split:</strong> if your first two cards have the same rank, you can split them into two hands. The second hand costs another bet equal to the first. A two-card 21 after a split counts as a normal 21 and pays 1 to 1, not 3 to 2.</li>' +
-'<li>There is <strong>no double down</strong> and <strong>no insurance</strong> in this version.</li>' +
 '<li>A fresh, shuffled 52-card deck is used for every round.</li></ul>' +
 gloss([['Hit','Take another card.'],['Stand','Keep your hand and end your turn.'],['Bust','Go over 21. You lose right away.'],['Push','A tie with the dealer. Your bet is returned.'],['Soft hand','A hand with an ace counted as 11.'],['Split','Turn a pair into two hands.']])},
 
@@ -295,13 +289,12 @@ facts([['1','Ball per drop'],['8–16','Rows to choose from'],['Random','Every b
 '<li><strong>Choose your bet and the number of rows</strong> (8 to 16).</li>' +
 '<li><strong>Press Drop.</strong> The bet is taken, and the ball falls through the pegs.</li>' +
 '<li><strong>Look at the slot it lands in.</strong> Your bet is multiplied by that slot\'s number, and the result is added to your balance.</li></ol>' +
-ex('<strong>Example:</strong> You bet 10 on 8 rows. The ball lands in a ×1.1 slot, so you get 11 back. In the middle ×0.42 slot, you get 4.2 back. In the outer ×3 slot, you get 30.') +
+ex('<strong>Example:</strong> You bet 10 on 8 rows. The ball lands in a ×1.1 slot, so you get 11 back. In the outer ×3 slot, you get 30.') +
 '<p><strong>Note:</strong> slots below ×1 return less than your bet. There is no risk level setting: the multipliers are fixed for each row count.</p>' +
-'<h3>Why are the slots different?</h3><p>At every peg the ball goes left or right with equal chance. Most paths lead to the middle, so the <strong>middle slots are hit most often</strong> and pay the <strong>least</strong> (below ×1). The <strong>outer slots</strong> are rare and pay the <strong>most</strong>.</p>' +
-'<h3>Multipliers by row count</h3><p>Listed from the outer slot to the middle. The right side is a mirror image.</p>' +
+'<h3>Why are the slots different?</h3><p>At every peg the ball goes left or right with equal chance. Most paths lead to the middle, so the <strong>middle slots are hit most often</strong>. The <strong>outer slots</strong> are rare and pay the <strong>most</strong>.</p>' +
+'<h3>Multipliers by row count</h3><p>More rows mean rarer, but bigger top prizes. Listed from the outer slot to the middle. The right side is a mirror image.</p>' +
 '<table><tr><th>Rows</th><th>Outer slot → middle</th></tr>' +
 '<tr><td>8</td><td>3, 2, 1.1, 1.1, 0.42</td></tr><tr><td>9</td><td>8, 2, 1.7, 1.1, 0.58</td></tr><tr><td>10</td><td>15, 2, 1.2, 1.1, 1.1, 0.42</td></tr><tr><td>11</td><td>31, 4, 1.6, 1.3, 1.1, 0.58</td></tr><tr><td>12</td><td>41, 4, 1.2, 1.1, 1.1, 1.1, 0.42</td></tr><tr><td>13</td><td>123, 13, 1.4, 1.3, 1.2, 1.1, 0.58</td></tr><tr><td>14</td><td>82, 9, 1.2, 1.2, 1.1, 1.1, 1.1, 0.42</td></tr><tr><td>15</td><td>150, 44, 1.4, 1.3, 1.3, 1.2, 1.1, 0.58</td></tr><tr><td>16</td><td>150, 31, 1.2, 1.1, 1.1, 1.1, 1.1, 1.1, 0.42</td></tr></table>' +
-'<p>More rows mean rarer, but bigger top prizes. Most balls land in a slot of ×1.1 or more, but the rare ×0.42 and ×0.58 slots return less than you bet.</p>' +
 gloss([['Peg','A small pin that makes the ball bounce left or right.'],['Slot','A bin at the bottom where the ball lands.'],['Multiplier','The number your bet is multiplied by.'],['Rows','The number of peg rows. More rows give a wider range of multipliers.']])}
 };
 
