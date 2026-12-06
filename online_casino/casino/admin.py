@@ -35,7 +35,7 @@ def _row(label, data):
 
 @admin.register(GameRound)
 class GameRoundAdmin(admin.ModelAdmin):
-    change_list_template = "admin/casino/gameround/change_list.html"
+    change_list_template = "casino/admin/casino/gameround/change_list.html"
     list_display = ("created_at", "game", "user", "stake", "payout", "casino_result")
     list_filter = ("game", "via_dashboard", "created_at")
     date_hierarchy = "created_at"
