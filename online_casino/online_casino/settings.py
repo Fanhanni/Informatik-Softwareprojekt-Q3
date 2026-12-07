@@ -144,3 +144,12 @@ CSRF_TRUSTED_ORIGINS = [
     "https://localhost:8000",
     "http://localhost:8000",
 ]
+
+import os
+
+if os.environ.get("CASINO_PROD") == "1":
+    DEBUG = False
+    ALLOWED_HOSTS = ["DEINNAME.pythonanywhere.com"]
+    CSRF_TRUSTED_ORIGINS += ["https://DEINNAME.pythonanywhere.com"]
+    STATIC_ROOT = BASE_DIR / "staticfiles"
+    DATABASES["default"]["OPTIONS"].pop("init_command", None)
