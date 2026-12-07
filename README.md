@@ -101,6 +101,9 @@ In `urls.py` nachsehen und jede Zeile entfernen, die auf `poker.html` statt auf 
 
 ## Links
 
+### Python anywhere Link
+- https://charlieknuepling.eu.pythonanywhere.com/ 
+
 ### Recherche und Vorlagen
 
 - [Roulette-Simulator](https://www.roulettesimulator.net/de/)
